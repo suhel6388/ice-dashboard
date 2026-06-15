@@ -1,22 +1,20 @@
-
 import React, { useState, useEffect } from 'react';
 import { GrClose } from "react-icons/gr";
-import { supabase_client  } from '../utils/supabaseClient';
+import { supabase_client } from '../utils/supabaseClient';
 import toast, { Toaster } from 'react-hot-toast';
 import { useForm } from 'react-hook-form';
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import Loader from './Loader';
-
-
-
+import { pdf } from '@react-pdf/renderer';
+import { useLocation } from "react-router-dom";
 
 import generateStudentID from '../components/Student_id'
 import LoadingSpinner from './Loadingspiner';
 import { FaCalendarAlt } from 'react-icons/fa';
 import Installmentupdate from '../utils/functions/Payinstallment';
+import { ReceiptDocument } from './invoice/Receipt';
 
 const FeesAdd = ({ close }) => {
-
 
   const {
     register,
@@ -27,11 +25,8 @@ const FeesAdd = ({ close }) => {
     formState: { errors },
   } = useForm();
 
-
-  
-
   const studentID = watch("student_id");
-  const Feeamount = watch("fee_amt")
+  const Feeamount = watch("fee_amt");
 
   const [loading, setLoading] = useState(false);
 
@@ -104,22 +99,24 @@ const FeesAdd = ({ close }) => {
 
     try {
 
+      // Cast fee_amt to number before inserting
+      const feeAmount = Number(formData?.fee_amt ?? 0);
+
       // =========================
       // INSERT FEE
       // =========================
 
-      const { error: insertError } = await supabase_client
+      const { data: saveRecord, error: insertError } = await supabase_client
         .from("add_fee")
-        .insert([formData]);
+        .insert([{ ...formData, fee_amt: feeAmount }])
+        .select()
+        .single();
 
       if (insertError) {
 
         toast.dismiss(toastId);
-
         toast.error(insertError.message);
-
         setLoading(false);
-
         return;
       }
 
@@ -139,11 +136,8 @@ const FeesAdd = ({ close }) => {
       if (studentError) {
 
         toast.dismiss(toastId);
-
         toast.error(studentError.message);
-
         setLoading(false);
-
         return;
       }
 
@@ -151,22 +145,8 @@ const FeesAdd = ({ close }) => {
       // SAFE CALCULATION
       // =========================
 
-      const totalFee =
-        Number(studentData?.total_fee ?? 0);
-
-      const currentDepositFee =
-        Number(studentData?.deposit_fee ?? 0);
-
-      const feeAmount =
-        Number(formData?.fee_amt ?? 0);
-
-      const newDepositFee =
-        currentDepositFee + feeAmount;
-
-      const newDueFee =
-  newDepositFee - newDepositFee;
-
-   
+      const currentDepositFee = Number(studentData?.deposit_fee ?? 0);
+      const newDepositFee = currentDepositFee + feeAmount;
 
       // =========================
       // UPDATE STUDENT TABLE
@@ -176,34 +156,43 @@ const FeesAdd = ({ close }) => {
         .from("register_students")
         .update({
           deposit_fee: newDepositFee,
-          due_fee: newDueFee,
         })
         .eq("student_id", formData.student_id);
 
       toast.dismiss(toastId);
-      Installmentupdate(studentID, Number(feeAmount))
-      reset()
 
       if (updateError) {
-
         toast.error(updateError.message);
-
-
         setLoading(false);
-
         return;
       }
 
+      // Update installment record
+      Installmentupdate(formData.student_id, feeAmount);
+
       toast.success("Fee Added Successfully");
+
+      // =========================
+      // GENERATE PDF
+      // =========================
+
+      const receiptData = {
+        ...saveRecord,
+        f_name: studentData?.f_name ?? "",
+        no_of_installments: studentData?.no_of_installments ?? "-",
+      };
+
+      const blob = await pdf(<ReceiptDocument data={receiptData} />).toBlob();
+      const url = URL.createObjectURL(blob);
+
+      window.open(url, "_blank");
 
       reset();
 
     } catch (error) {
 
       toast.dismiss(toastId);
-
       toast.error("Something went wrong!");
-
       console.log(error);
 
     }
@@ -241,6 +230,7 @@ const FeesAdd = ({ close }) => {
 
         <form
           onSubmit={handleSubmit(onSubmit)}
+
           className="relative shadow-xl p-4 sm:p-6 w-full max-w-[600px]
           grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 text-white"
         >
@@ -325,6 +315,32 @@ const FeesAdd = ({ close }) => {
 
           </div>
 
+          {/* Payment Mode */}
+          <div className="flex flex-col">
+            <label className="text-xl mb-1 text-gray-200">
+              Payment Mode
+            </label>
+
+            <select
+              {...register("payment_mode", {
+                required: "Payment Mode is required",
+              })}
+              className="glass-input text-gray-400 px-5 py-2 rounded-md outline-none bg-transparent border-2"
+            >
+              <option value="">Select Payment Mode</option>
+              <option value="CASH">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="NET_BANKING">Net Banking</option>
+              <option value="CHEQUE">Cheque</option>
+            </select>
+
+            {errors.payment_mode && (
+              <p className="text-red-500 text-sm">
+                {errors.payment_mode.message}
+              </p>
+            )}
+          </div>
+
           {/* Course */}
           <div className="flex flex-col">
 
@@ -356,17 +372,11 @@ const FeesAdd = ({ close }) => {
             </label>
 
             <input
-             
               {...register("date", {
                 required: "Date is required",
               })}
               type="date"
-              className="glass-input text-gray-400 rounded-md outline-none bg-transparent border-2 px-4 py-2 pr-10"
-            />
-
-            <FaCalendarAlt
-              onClick={() => dateRef.current?.showPicker()}
-              className="absolute right-3 top-1/2 translate-y-1 cursor-pointer text-gray-400"
+              className="white-date-icon glass-input text-gray-400 rounded-md outline-none bg-transparent border-2 px-4 py-2 pr-10"
             />
 
             {errors.date && (

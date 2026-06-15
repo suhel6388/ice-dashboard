@@ -1,28 +1,20 @@
 import React, { useState } from 'react';
-import { Tooltip, PieChart, Pie, Cell, Sector } from 'recharts';
+import { Tooltip, PieChart, Pie, Cell, Sector, ResponsiveContainer } from 'recharts';
 
 const COLORS = [
-  "#3B82F6", // Blue
-  "#EF4444", // Red
-  "#FACC15", // Yellow
-  "#10B981", // Green
-  "#8B5CF6", // Purple
-  "#F97316", // Orange
-  "#06B6D4", // Cyan
+  "#3B82F6", "#EF4444", "#FACC15", "#10B981",
+  "#8B5CF6", "#F97316", "#06B6D4",
 ];
+
 const data = [
   { st_name: 'Suhel', amount: 500 },
   { st_name: 'Mizan Khan', amount: 1000 },
   { st_name: 'Shubham Singh', amount: 2000 },
-  { st_name: 'Aman', amount: 1200 },
-  { st_name: 'Rahul', amount: 800 },
-  { st_name: 'Zaid', amount: 1500 },
-  { st_name: 'Imran', amount: 950 },
 ];
 
-
-const CustomTooltipBar = ({ active, payload, label }) => {
+const CustomTooltipPie = ({ active, payload }) => {
   if (active && payload && payload.length) {
+    const { name, value } = payload[0];
     return (
       <div style={{
         background: "#1a1a2e",
@@ -32,8 +24,10 @@ const CustomTooltipBar = ({ active, payload, label }) => {
         fontSize: 13,
         color: "#fff",
       }}>
-        <p style={{ margin: 0, fontWeight: 600, color: "#FFA500" }}>{label}</p>
-        <p style={{ margin: "4px 0 0", color: "#fff" }}>Deposit: <strong>{payload[0].value.toLocaleString()}</strong></p>
+        <p style={{ margin: 0, fontWeight: 600, color: "#FFA500" }}>{name}</p>
+        <p style={{ margin: "4px 0 0", color: "#fff" }}>
+          Value: <strong>{Number(value).toLocaleString()}</strong>
+        </p>
       </div>
     );
   }
@@ -41,11 +35,8 @@ const CustomTooltipBar = ({ active, payload, label }) => {
 };
 
 const Piechart = ({
-  width = 400,
-  height = 400,
-  cx = '50%',
-  cy = '50%',
-  outerRadius = 110,
+  height = 300,
+  outerRadius = 100,
   innerRadius = 40,
   data_is = data,
   data_key = "amount",
@@ -53,31 +44,43 @@ const Piechart = ({
 }) => {
   const [activeIndex, setActiveIndex] = useState(null);
 
+  if (!data_is || data_is.length === 0) {
+    return (
+      <div style={{ width: '100%', height, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#999', fontSize: 13 }}>
+        No data available
+      </div>
+    );
+  }
+
   return (
-    <PieChart width={width} height={height}>
-      <Pie
-        data={data_is}
-        cx={cx}
-        cy={cy}
-        outerRadius={outerRadius}
-        innerRadius={innerRadius}
-        dataKey={data_key}
-        nameKey={name_key}
-        stroke="none"
-        label
-        activeIndex={activeIndex}
-        activeShape={({ outerRadius = 0, ...props }) => (
-          <Sector {...props} outerRadius={outerRadius + 8} />
-        )}
-        onMouseEnter={(_, index) => setActiveIndex(index)}
-        onMouseLeave={() => setActiveIndex(null)}
-      >
-        {data.map((entry, index) => (
-          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-        ))}
-      </Pie>
-      <Tooltip />
-    </PieChart>
+    <div style={{ width: '100%', height, minHeight: height }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie
+            data={data_is}
+            cx="50%"
+            cy="50%"
+            outerRadius={outerRadius}
+            innerRadius={innerRadius}
+            dataKey={data_key}
+            nameKey={name_key}
+            stroke="none"
+            label
+            activeIndex={activeIndex}
+            activeShape={({ outerRadius: r = 0, ...props }) => (
+              <Sector {...props} outerRadius={r + 8} />
+            )}
+            onMouseEnter={(_, index) => setActiveIndex(index)}
+            onMouseLeave={() => setActiveIndex(null)}
+          >
+            {data_is.map((entry, index) => (
+              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+            ))}
+          </Pie>
+          <Tooltip content={<CustomTooltipPie />} />
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
   );
 };
 

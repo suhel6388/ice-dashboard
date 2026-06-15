@@ -12,7 +12,7 @@ const LoadingSpinner = () => (
 const today = new Date().toISOString().split("T")[0];
 
 // ─────────────────────────────────────────────────────────────────────────────
-const UpdateStudents = ({ close} ) => {
+const UpdateStudents = ({ close, data} ) => {
   const [loading, setLoading] = useState(false);          // ✅ single declaration
   const [searchId, setSearchId] = useState("");           // ✅ controlled search input
   const [studentFound, setStudentFound] = useState(false);
@@ -32,12 +32,8 @@ const UpdateStudents = ({ close} ) => {
   // ─── Live due-fee calculation ───────────────────────────────────────────────
   const course_fee   = Number(watch("course_fee")  || 0);
   const deposit_fee  = Number(watch("deposit_fee") || 0);
-  const due          = course_fee - deposit_fee;           // ✅ correct formula
+        // ✅ correct formula
 
-  // Keep due_fee field in sync with react-hook-form
-  useEffect(() => {
-    setValue("due_fee", due);
-  }, [due, setValue]);
 
   // ─── Search student by ID ───────────────────────────────────────────────────
   const handleSearch = async (id) => {
@@ -73,7 +69,7 @@ const UpdateStudents = ({ close} ) => {
       setValue("admision_date", data.admision_date || today);
       setValue("course_fee",    data.course_fee    || "");
       setValue("deposit_fee",   data.deposit_fee   || "");
-      setValue("due_fee",       data.due_fee       || "");
+      
       setValue("mob",           data.mob           || "");
       setValue("address",       data.address       || "");
 
@@ -114,8 +110,7 @@ const UpdateStudents = ({ close} ) => {
           add_fee:       Number(formData.add_fee),
           admision_date: formData.admision_date,
           course_fee:    Number(formData.course_fee),
-          deposit_fee:   Number(formData.deposit_fee),
-          due_fee:       due,                          // ✅ computed value
+          deposit_fee:   Number(formData.deposit_fee),                       // ✅ computed value
           mob:           formData.mob,
           address:       formData.address,
         })
@@ -344,18 +339,7 @@ const UpdateStudents = ({ close} ) => {
             {errors.deposit_fee && <p className="text-red-500">{errors.deposit_fee.message}</p>}
           </div>
 
-          {/* Due Fee (read-only, auto-calculated) */}
-          <div className="flex flex-col">
-            <label className="text-xl mb-1 text-gray-200">Due Fee</label>
-            <input
-              readOnly
-              {...register("due_fee")}
-              value={due}                  
-              type="number"
-              className="glass-input text-gray-400 px-5 py-1 rounded-md outline-none bg-transparent border-2 opacity-70"
-            />
-          </div>
-
+          
           {/* Mobile */}
           <div className="flex flex-col">
             <label className="text-xl mb-1 text-gray-200">Mob Number</label>

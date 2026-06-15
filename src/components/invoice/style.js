@@ -143,8 +143,14 @@ r_table:{
   textAlign:"center"
 },
 cell2:{
-  width:"10px"
+ 
+  marginLeft:'33%'
 },
+height:{
+height:"40px"
+}
+
+
 
 
  

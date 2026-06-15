@@ -1,184 +1,227 @@
-import { useForm } from "react-hook-form";
-import { IoArrowBackCircle } from "react-icons/io5";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { supabase_client } from "../../../utils/supabaseClient";
+import { useNavigate } from "react-router-dom";
 import toast, { Toaster } from "react-hot-toast";
 
-export default function GlassLoginPage() {
+export default function Login() {
+  const [loginType, setLoginType] = useState("user");
+  const [loginId, setLoginId] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm();
+  // Email Login
+  const handleLogin = async (e) => {
+    e.preventDefault();
 
-  // =========================
-  // LOGIN
-  // =========================
+    const loadingToast = toast.loading("Logging in...");
 
-  const onSubmit = async (formData) => {
+    try {
+      setLoading(true);
 
-    const toastId =
-      toast.loading("Logging in...");
+      const { data: signInData, error } =
+        await supabase_client.auth.signInWithPassword({
+          email: loginId,
+          password,
+        });
 
-    const { data, error } =
-      await supabase_client.auth
-      .signInWithPassword({
+      if (error) {
+        toast.error(error.message, { id: loadingToast });
+        return;
+      }
 
-        email: formData.email_id,
-        password: formData.password,
+      const user = signInData?.user;
 
-      });
+      if (!user) {
+        toast.error("User not found", { id: loadingToast });
+        return;
+      }
 
-    toast.dismiss(toastId);
+      const { data: profile, error: profileError } =
+        await supabase_client
+          .from("profiles")
+          .select("role")
+          .eq("id", user.id)
+          .maybeSingle();
 
-    if (error) {
+      if (profileError) {
+        toast.error(profileError.message, { id: loadingToast });
+        return;
+      }
 
-      toast.error(error.message);
+      if (!profile) {
+        toast.error("No profile found for this account. Contact admin.", {
+          id: loadingToast,
+        });
+        await supabase_client.auth.signOut();
+        return;
+      }
 
-      return;
+      // Check selected role
+      if (profile.role !== loginType) {
+        await supabase_client.auth.signOut();
+        toast.error(`This account is not registered as ${loginType}`, {
+          id: loadingToast,
+        });
+        return;
+      }
+
+      toast.success("Login successful!", { id: loadingToast });
+
+      if (profile.role === "admin") {
+        navigate("/Dashboard");
+      } else {
+        navigate("/user");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Something went wrong", { id: loadingToast });
+    } finally {
+      setLoading(false);
     }
+  };
 
-    toast.success("Login Successfully");
+  // Google Login
+  const handleGoogleLogin = async () => {
+    // const loadingToast = toast.loading("Redirecting to Google...");
 
-    console.log(data);
+    // const { error } =
+    //   await supabase_client.auth.signInWithOAuth({
+    //     provider: "google",
+    //     options: {
+    //       redirectTo: `${window.location.origin}/auth/callback`,
+    //     },
+    //   });
 
-    navigate("/Dashboard/Home");
+    // if (error) {
+    //   toast.error(error.message, { id: loadingToast });
+    // } else {
+    //   toast.dismiss(loadingToast);
+    // }
+    toast.error("Coming soon ")
   };
 
   return (
-
-    <div
-      data-aos="fade-down"
-      data-aos-easing="linear"
-      data-aos-duration="300"
-      className="min-h-screen flex items-center justify-center bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-700 px-4 overflow-hidden relative"
-    >
-
+    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
       <Toaster position="top-right" />
 
-      {/* Background Glow */}
-      <div className="absolute top-[-80px] left-[-80px] w-72 h-72 bg-cyan-300/30 blur-3xl rounded-full" />
+      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl p-8">
+        <h1 className="text-3xl font-bold text-center text-slate-800">
+          Login
+        </h1>
 
-      <div className="absolute bottom-[-100px] right-[-100px] w-80 h-80 bg-purple-400/30 blur-3xl rounded-full" />
+        <p className="text-center text-slate-500 mt-2 mb-8">
+          Institute Management System
+        </p>
 
-      {/* Login Card */}
-      <div className="relative z-10 w-full max-w-md backdrop-blur-xl bg-white/10 border border-white/20 shadow-2xl rounded-3xl p-8 text-white">
-
-        {/* Back Button */}
-        <div className="flex justify-center">
-
-          <IoArrowBackCircle
-            size={50}
-            color="white"
-            className="cursor-pointer"
-            onClick={() => navigate(-1)}
-          />
-
-        </div>
-
-        {/* Heading */}
-        <div className="text-center mb-8">
-
-          <h1 className="text-4xl font-extrabold tracking-wide">
-            Welcome Back
-          </h1>
-
-          <p className="text-white/70 mt-3 text-sm sm:text-base">
-            Login to continue to ICE Computer Dashboard
-          </p>
-
-        </div>
-
-        {/* FORM */}
-        <form
-          className="space-y-6"
-          onSubmit={handleSubmit(onSubmit)}
-        >
-
-          {/* Email */}
+        <form onSubmit={handleLogin} className="space-y-5">
+          {/* Login Type */}
           <div>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              Login Type
+            </label>
 
-            <label className="block mb-2 text-sm font-medium text-white/80">
-              Email
+            <select
+              value={loginType}
+              onChange={(e) => setLoginType(e.target.value)}
+              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
+            >
+              <option value="admin">Admin</option>
+              <option value="user">User</option>
+            </select>
+          </div>
+
+          {/* Login ID */}
+          <div>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              Login ID / User ID
             </label>
 
             <input
-              {...register("email_id", {
-                required: "Email ID is required",
-              })}
               type="email"
-              placeholder="Enter your email"
-              className="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-3 outline-none focus:ring-2 focus:ring-cyan-300 text-white placeholder:text-white/50 transition-all"
+              placeholder="Enter Email"
+              value={loginId}
+              onChange={(e) => setLoginId(e.target.value)}
+              required
+              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
             />
-
-            {errors.email_id && (
-
-              <p className="text-red-300 text-sm mt-1">
-                {errors.email_id.message}
-              </p>
-
-            )}
-
           </div>
 
           {/* Password */}
           <div>
-
-            <label className="block mb-2 text-sm font-medium text-white/80">
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
               Password
             </label>
 
             <input
-              {...register("password", {
-                required: "Password is required",
-              })}
               type="password"
-              placeholder="Enter your password"
-              className="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-3 outline-none focus:ring-2 focus:ring-cyan-300 text-white placeholder:text-white/50 transition-all"
+              placeholder="Enter Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
             />
-
-            {errors.password && (
-
-              <p className="text-red-300 text-sm mt-1">
-                {errors.password.message}
-              </p>
-
-            )}
-
           </div>
 
-          {/* Forgot Password */}
-          <div className="flex justify-end">
-
-            <button
-              type="button"
-              className="text-sm text-cyan-200 hover:text-white transition-all"
-            >
-              Forgot Password?
-            </button>
-
-          </div>
-
-          {/* LOGIN BUTTON */}
+          {/* Login Button */}
           <button
             type="submit"
-            className="w-full bg-white text-blue-700 hover:bg-cyan-100 transition-all py-3 rounded-2xl font-bold text-lg shadow-lg"
+            disabled={loading}
+            className="
+              w-full
+              py-3
+              rounded-xl
+              text-white
+              font-semibold
+              bg-gradient-to-r
+              from-blue-700
+              to-blue-500
+              hover:from-blue-800
+              hover:to-blue-600
+              shadow-lg
+              transition-all
+              disabled:opacity-50
+            "
           >
-            Login
+            {loading ? "Logging in..." : "Login"}
           </button>
 
+          {/* Divider */}
+          <div className="flex items-center gap-3">
+            <div className="flex-1 h-px bg-gray-300"></div>
+            <span className="text-gray-500 text-sm">OR</span>
+            <div className="flex-1 h-px bg-gray-300"></div>
+          </div>
+
+          {/* Google Login */}
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            className="
+              w-full
+              flex
+              items-center
+              justify-center
+              gap-3
+              py-3
+              border
+              border-gray-300
+              rounded-xl
+              bg-white
+              hover:bg-gray-50
+              transition-all
+            "
+          >
+            <img
+              src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+              alt="Google"
+              className="w-5 h-5"
+            />
+            <span className="font-medium">Continue with Google</span>
+          </button>
         </form>
-
-        {/* Footer */}
-        <p className="text-center text-sm text-white/60 mt-8">
-          © 2026 ICE Computer Institute
-        </p>
-
       </div>
-
     </div>
   );
 }

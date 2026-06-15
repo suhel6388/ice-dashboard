@@ -39,7 +39,8 @@ const Addstudent = ({ close }) => {
 
   const course_fee = watch("course_fee");
   const deposit_fee = watch("deposit_fee");
-  const due = (Number(course_fee) || 0) - (Number(deposit_fee) || 0);
+
+
 
   // ✅ Bug 2 Fixed — generateInstallments now called inside onSubmit
   // after student is successfully saved to DB
@@ -49,7 +50,8 @@ const Addstudent = ({ close }) => {
       // Step 1: Insert student
       const { error } = await supabase_client
         .from('register_students')
-        .insert([{ ...data, due_fee: due }]);
+
+        .insert([{ ...data}]);
 
       if (error) {
         toast.error(error.message, {
@@ -187,7 +189,7 @@ const Addstudent = ({ close }) => {
               {...register("dob", { required: "DOB is required" })}
               onChange={(e) => setValue("dob", e.target.value)}
               type="date"
-              className="glass-input text-gray-400 px-5 py-1 rounded-md outline-none bg-transparent border-2"
+              className="white-date-icon glass-input text-gray-400 px-5 py-1 rounded-md outline-none bg-transparent border-2"
             />
             {errors.dob && <p className="text-red-500">{errors.dob.message}</p>}
           </div>
@@ -299,7 +301,7 @@ const Addstudent = ({ close }) => {
               onChange={(e) => setValue("admision_date", e.target.value)}
               type="date"
               defaultValue={today}
-              className="glass-input text-gray-400 px-5 py-1 rounded-md outline-none bg-transparent border-2"
+              className="white-date-icon glass-input text-gray-400 px-5 py-1 rounded-md outline-none bg-transparent border-2"
             />
             {errors.admision_date && <p className="text-red-500">{errors.admision_date.message}</p>}
           </div>
@@ -328,17 +330,7 @@ const Addstudent = ({ close }) => {
             {errors.deposit_fee && <p className="text-red-500">{errors.deposit_fee.message}</p>}
           </div>
 
-          {/* Due Fee — auto calculated */}
-          <div className="flex flex-col">
-            <label className="text-xl mb-1 text-gray-200">Due Fee</label>
-            <input
-              readOnly
-              {...register("due_fee")}
-              value={isNaN(due) ? 0 : due}
-              type="number"
-              className="glass-input text-gray-400 px-5 py-1 rounded-md outline-none bg-transparent border-2"
-            />
-          </div>
+       
 
           {/* No of Installments */}
           <div className="flex flex-col">

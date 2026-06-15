@@ -16,6 +16,7 @@ import Addstudent from "../components/Addstudent";
 import FeesAdd from "../components/Fees_Add";
 import LoadingSpinner from "../components/Loadingspiner";
 import UpdateStudent from "./Alter/UpdateStudent";
+import { number } from "framer-motion";
 
 export default function Alter() {
   const [loading, setLoading] = useState(false);
@@ -57,6 +58,7 @@ const [isopen, setIsopen] = useState("");
       item?.student_id?.toString().includes(text) ||
       item?.mob?.includes(text) ||
       item?.course?.toLowerCase().includes(text)
+    
     );
   });
 
@@ -182,6 +184,9 @@ const [isopen, setIsopen] = useState("");
                 <th className="px-5 py-4">Course</th>
                 <th className="px-5 py-4">Mobile</th>
                 <th className="px-5 py-4">Admission Date</th>
+                 <th className="px-5 py-4">Admission Fee</th>
+                 <th className="px-5 py-4">Course Fee</th>
+                  <th className="px-5 py-4">Deposit Fee</th>
                 <th className="px-5 py-4">Due Fee</th>
                 <th className="px-5 py-4 text-center">Actions</th>
 
@@ -223,9 +228,21 @@ const [isopen, setIsopen] = useState("");
                     <td className="px-5 py-4">
                       {student.admision_date}
                     </td>
+                    <td className="px-5 py-4">
+                      {student.add_fee}
+                    </td>
+                    <td className="px-5 py-4">
+                      {student.course_fee}
+                    </td>
+                    <td className="px-5 py-4">
+                      {student.deposit_fee}
+                    </td>
 
                     <td className="px-5 py-4 text-red-600 font-semibold">
-                      ₹ {student.due_fee}
+                      ₹ {Number(student.course_fee - student.deposit_fee).toLocaleString("en-IN",{
+                        maximumFractionDigits:2,
+                        minimumFractionDigits:2
+                      })}
                     </td>
 
                     {/* Actions */}
@@ -242,7 +259,7 @@ const [isopen, setIsopen] = useState("");
                           className="bg-blue-100 hover:bg-blue-200 text-blue-600 p-2 rounded-lg transition"
                         >
 
-                          <FiEdit size={18} />
+                          <FiEdit size={18}  />
 
                         </button>
 
