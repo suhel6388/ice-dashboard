@@ -15,6 +15,7 @@ import UploadResult from './Viewresult';
 import Studentview from './Quick Actions/Student_view';
 import ConfirmCard from '../components/Confirmcaards';
 import { supabase_client } from "../utils/supabaseClient";
+import ProfileMenu from '../components/Profilemmennu';
 
   
 const Dashboard = () => {
@@ -37,15 +38,17 @@ const Dashboard = () => {
     
     return (
         <div className='flex flex-row w-full  h-fit justify-center item-center  fixed z-0 inset-0 bg-white'>
+          
             {promise === true && (
                 <ConfirmCard
                   onYes={Signout}
                   onNo={() => setPromise(false)}
                 />
             )}
+              
             <Sidebar setPromise={setPromise}/>
-                     <div  className='w-full h-screen flex justify-center'>
-                  
+                     <div  className='w-full h-screen flex justify-center '>
+                      
    
                      <Routes>
        

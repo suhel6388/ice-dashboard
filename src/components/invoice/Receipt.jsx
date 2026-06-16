@@ -24,17 +24,30 @@ export const ReceiptDocument = ({ data }) => {
   
     payment_mode,
   } = data || {};
-    const fetchdue = async(due_fee) => {
-  let { data: students, error } = await supabase_client
-  .from('register_students')
-  .select('course_fee,deposit_fee')
-  
-  due_fee = students.course_fee - students.deposit_fee
-  return due_fee
-    }
-  const srNo = "01";
+const fetchdue = async (studentId) => {
+  const { data, error } = await supabase_client
+    .from("register_students")
+    .select("course_fee, deposit_fee")
+    .eq("student_id", studentId)
+    .single();
 
+  if (error) {
+    console.log(error);
+    return 0;
+  }
 
+  return Number(data.course_fee) - Number(data.deposit_fee);
+};
+console.log("Receipt No:", receipt_no);
+console.log("Student ID:", student_id);
+console.log("Student Name:", s_name);
+console.log("Father Name:", f_name);
+console.log("Mobile:", mob);
+console.log("Course:", course);
+console.log("Fee Amount:", fee_amt);
+console.log("Submitted By:", submit_by);
+console.log("No of Installments:", no_of_installments);
+console.log("Payment Mode:", payment_mode);
 
   return (
     <Document>
@@ -106,7 +119,7 @@ export const ReceiptDocument = ({ data }) => {
             </TH>
 
             <TR style={[styles.r_table, styles.height]}>
-              <TD style={styles.cell}>{srNo}</TD>
+              <TD style={styles.cell}>1</TD>
               <TD style={styles.cell}>Tuition Fee</TD>
               <TD style={styles.cell}>
                 {Number(fee_amt ?? 0).toLocaleString("en-IN", {
@@ -144,7 +157,7 @@ export const ReceiptDocument = ({ data }) => {
             <TR style={styles.r_table}>
               <TD style={[styles.cell, styles.bold, styles.cell2]}>Due Amount</TD>
               <TD style={[styles.cell, styles.bold]}>
-                {Number(fetchdue()?? 0).toLocaleString("en-IN", {
+                {Number(fetchdue(student_id)?? 0).toLocaleString("en-IN", {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 })}

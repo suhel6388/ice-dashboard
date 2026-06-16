@@ -11,6 +11,7 @@ import LoadingSpinner from "../components/Loadingspiner";
 import DashboardFilter from "../components/Filterlist";
 import Carddashboard from "../components/Carddashboard";
 import { getAllFilteredData } from "../utils/functions/FilterData";
+import ProfileMenu from "../components/Profilemmennu";
 
 const RANGE_LABELS = {
   today: "Today",
@@ -162,15 +163,18 @@ const Home = () => {
         scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-transparent
         px-2 sm:px-4 py-12 sm:py-16"
       >
+       
         {/* Header */}
         <div className="flex justify-between items-center w-full">
+           <ProfileMenu/>
           <p className="text-sm sm:text-lg md:text-xl text-gray-500">
-            Home /<span className="text-emerald-500 ml-1">Dashboard</span>
+            Home /<span className="text-emerald-500 ml-1 ">Dashboard </span>
           </p>
         </div>
 
         {loading && <LoadingSpinner />}
         {error && <p className="text-red-500">{error}</p>}
+        
 
         {/* Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 w-full max-w-7xl mx-auto">

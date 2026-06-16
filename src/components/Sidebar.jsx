@@ -14,6 +14,7 @@ import { LuLogOut } from 'react-icons/lu';
 import { PiStudentBold } from "react-icons/pi";
 import { supabase_client } from '../utils/supabaseClient';
 import ConfirmCard from './Confirmcaards';
+import ProfileMenu from './Profilemmennu';
 
 
 
@@ -95,7 +96,7 @@ const Sidebar = ({setPromise}) => {
                  ${navopen == true ? "p-2 w-fit "  : "px-5 py-2 gap-2" }
                  ${active === "corner" ? "bg-[#303030]" : "bg-none"}
                  `}
-                ><PiStudentBold/> {!navopen && <span>Student Corner</span>} </li>
+                ><PiStudentBold/> {!navopen && <span>Corner</span>} </li>
 
 
                 <li 
@@ -114,7 +115,7 @@ const Sidebar = ({setPromise}) => {
 
                   <li 
                  onClick={()=>{
-                     navigate('/Dashboard/report')
+                     navigate('/Dashboard/corner/view_deposit')
                     setActive('report')
                 }}
                 className={`flex gap-2 justify-center items-center cursor-pointer
@@ -127,7 +128,7 @@ const Sidebar = ({setPromise}) => {
 
               
 
-                <li  onClick={()=>{
+                {/* <li  onClick={()=>{
                      navigate('/Dashboard/setting')
                     setActive('setting')
                   
@@ -148,7 +149,7 @@ const Sidebar = ({setPromise}) => {
                  ${navopen == true ? "p-1 w-fit "  : "px-5 py-2 gap-2" }
                  ${active === "profile" ? "bg-[#303030]" : "bg-none"}
 
-                 `}><CgProfile/>{!navopen && <span>Profile</span>} </li>
+                 `}><CgProfile/>{!navopen && <span>Profile <ProfileMenu/>   </span>} </li> */}
                  
                   <li  onClick={()=>{
                   
@@ -163,7 +164,7 @@ const Sidebar = ({setPromise}) => {
                  ${active === "logout" ? "bg-[#303030]" : "bg-none"}
                  `}><LuLogOut/>{!navopen && <span>Logout</span>} </li>                
                  
-
+                
 
             </ul>
            
