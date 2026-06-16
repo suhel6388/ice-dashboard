@@ -29,10 +29,11 @@ export const ReceiptDocument = ({ data }) => {
   .from('register_students')
   .select('course_fee,deposit_fee')
   
-  due_fee = Number(students.course_fee) - Number(students.deposit_fee)
+  due_fee = students.course_fee - students.deposit_fee
   return due_fee
     }
   const srNo = "01";
+
 
 
   return (
@@ -43,7 +44,7 @@ export const ReceiptDocument = ({ data }) => {
           {/* Header */}
           <View style={styles.headinline}>
             <View style={styles.logo}>
-              <Image src="public/ice_logo.jpg" />
+              <Image src="https://i.ibb.co/9khvs1sy/ice-logo.jpg" style={{ width: 50, height: 50 }}/>
             </View>
 
             <View style={styles.titleContainer}>
@@ -143,7 +144,7 @@ export const ReceiptDocument = ({ data }) => {
             <TR style={styles.r_table}>
               <TD style={[styles.cell, styles.bold, styles.cell2]}>Due Amount</TD>
               <TD style={[styles.cell, styles.bold]}>
-                {Number(due_fee ?? 0).toLocaleString("en-IN", {
+                {Number(fetchdue()?? 0).toLocaleString("en-IN", {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 })}

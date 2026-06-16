@@ -8,6 +8,8 @@ import generateStudentID from '../components/Student_id';
 import LoadingSpinner from './Loadingspiner';
 import generateInstallments from '../utils/functions/generateInstallments';
 import Installmentupdate from '../utils/functions/Payinstallment';
+import { pdf } from '@react-pdf/renderer'; // ✅ Fix 1: import pdf
+import { RegisterPDF } from './invoice/Registrationform'; // ✅ Fix 2: import the raw PDF component
 
 const Addstudent = ({ close }) => {
 
@@ -25,14 +27,13 @@ const Addstudent = ({ close }) => {
     setValue
   } = useForm();
 
-  // ✅ Bug 3 Fixed — setValue("student_id") so watch() can read it
   useEffect(() => {
     const loadID = async () => {
       setLoading(true);
       const id = await generateStudentID();
       setLoading(false);
       setStudenntId(id);
-      setValue("student_id", id); // ✅ sync with react-hook-form
+      setValue("student_id", id);
     };
     loadID();
   }, []);
@@ -40,31 +41,23 @@ const Addstudent = ({ close }) => {
   const course_fee = watch("course_fee");
   const deposit_fee = watch("deposit_fee");
 
-
-
-  // ✅ Bug 2 Fixed — generateInstallments now called inside onSubmit
-  // after student is successfully saved to DB
   const onSubmit = async (data) => {
     setLoading(true);
     try {
-      // Step 1: Insert student
-      const { error } = await supabase_client
+      // ✅ Fix 3: Add .select() so Supabase returns the inserted row
+      const { data: register_st, error } = await supabase_client
         .from('register_students')
-
-        .insert([{ ...data}]);
+        .insert([{ ...data }])
+        .select(); // <-- THIS is what was missing
 
       if (error) {
         toast.error(error.message, {
-          style: {
-            borderRadius: '10px',
-            background: '#333',
-            color: '#fff',
-          },
+          style: { borderRadius: '10px', background: '#333', color: '#fff' },
         });
       } else {
         toast.success("Student Registered ✅");
 
-        // Step 2: Generate installments AFTER student is saved
+        // Generate installments after student is saved
         if (data.no_of_installment && Number(data.no_of_installment) > 0) {
           await generateInstallments(
             data.student_id,
@@ -72,9 +65,16 @@ const Addstudent = ({ close }) => {
             parseInt(data.no_of_installment)
           );
         }
-          Installmentupdate(data.student_id, Number(data.deposit_fee))
+
+        await Installmentupdate(data.student_id, Number(data.deposit_fee));
+
+        // ✅ Fix 4: Use register_st[0] (the actual inserted record) and RegisterPDF (not Registrationform)
+        const studentRecord = register_st[0];
+        const blob = await pdf(<RegisterPDF data={studentRecord} installmentData={[]} />).toBlob();
+        const url = URL.createObjectURL(blob);
+        window.open(url, "_blank");
+
         reset();
-        // Reload a new student ID after reset
         const newId = await generateStudentID();
         setStudenntId(newId);
         setValue("student_id", newId);
@@ -101,7 +101,6 @@ const Addstudent = ({ close }) => {
         <Toaster position="bottom-left" />
       </div>
 
-      {/* Loading Overlay */}
       {loading && (
         <div className="fixed inset-0 z-50 flex justify-center bg-black/40 backdrop-blur-sm h-[200vh]">
           <div className="flex flex-col items-center gap-3 fixed top-60">
@@ -126,7 +125,6 @@ const Addstudent = ({ close }) => {
           onSubmit={handleSubmit(onSubmit, onError)}
           className="shadow-xl p-6 w-full grid grid-cols-2 gap-5 text-white"
         >
-          {/* ✅ Bug 4 Fixed — close icon not inside submit button */}
           <GrClose
             cursor={'pointer'}
             onClick={close}
@@ -318,19 +316,17 @@ const Addstudent = ({ close }) => {
             {errors.course_fee && <p className="text-red-500">{errors.course_fee.message}</p>}
           </div>
 
-          {/* Deposit Fee — ✅ Bug 1 Fixed: was setting course_fee by mistake */}
+          {/* Deposit Fee */}
           <div className="flex flex-col">
             <label className="text-xl mb-1 text-gray-200">Deposit Fee Amount</label>
             <input
               {...register("deposit_fee", { required: "Deposit fee is required (add 0 at least)" })}
-              onChange={(e) => setValue("deposit_fee", e.target.value)} // ✅ fixed
+              onChange={(e) => setValue("deposit_fee", e.target.value)}
               type="number"
               className="glass-input text-gray-400 px-5 py-1 rounded-md outline-none bg-transparent border-2"
             />
             {errors.deposit_fee && <p className="text-red-500">{errors.deposit_fee.message}</p>}
           </div>
-
-       
 
           {/* No of Installments */}
           <div className="flex flex-col">
@@ -345,8 +341,6 @@ const Addstudent = ({ close }) => {
 
           {/* Buttons */}
           <div className="btn flex justify-center items-center w-full h-15 gap-10 absolute bottom-2 font-medium">
-
-            {/* ✅ Bug 4 Fixed — type="button" so it doesn't trigger form submit */}
             <button
               type='button'
               onClick={close}
@@ -355,7 +349,6 @@ const Addstudent = ({ close }) => {
               Back
             </button>
 
-            {/* ✅ Bug 2 Fixed — no handleGenerate here, it's inside onSubmit now */}
             <button
               type='submit'
               disabled={loading}
@@ -363,7 +356,6 @@ const Addstudent = ({ close }) => {
             >
               {loading ? "Saving..." : "Submit"}
             </button>
-
           </div>
 
         </form>

@@ -106,11 +106,11 @@ const FeesAdd = ({ close }) => {
       // INSERT FEE
       // =========================
 
-      const { data: saveRecord, error: insertError } = await supabase_client
+      const { data: saveRecordRaw, error: insertError } = await supabase_client
         .from("add_fee")
         .insert([{ ...formData, fee_amt: feeAmount }])
         .select()
-        .single();
+        .maybeSingle();
 
       if (insertError) {
 
@@ -119,6 +119,10 @@ const FeesAdd = ({ close }) => {
         setLoading(false);
         return;
       }
+
+      // Fallback: if RLS blocks select-after-insert, saveRecordRaw will be null.
+      // Reconstruct a usable record from the form data so the receipt still works.
+      const saveRecord = saveRecordRaw ?? { ...formData, fee_amt: feeAmount };
 
       // =========================
       // GET STUDENT DATA
@@ -131,12 +135,20 @@ const FeesAdd = ({ close }) => {
         .from("register_students")
         .select("*")
         .eq("student_id", formData.student_id)
-        .single();
+        .maybeSingle();
 
       if (studentError) {
 
         toast.dismiss(toastId);
         toast.error(studentError.message);
+        setLoading(false);
+        return;
+      }
+
+      if (!studentData) {
+
+        toast.dismiss(toastId);
+        toast.error("Student not found — check the Student ID");
         setLoading(false);
         return;
       }

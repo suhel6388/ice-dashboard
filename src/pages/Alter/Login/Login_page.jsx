@@ -190,6 +190,7 @@ export default function Login() {
           {/* Divider */}
           <div className="flex items-center gap-3">
             <div className="flex-1 h-px bg-gray-300"></div>
+            
             <span className="text-gray-500 text-sm">OR</span>
             <div className="flex-1 h-px bg-gray-300"></div>
           </div>
@@ -213,6 +214,7 @@ export default function Login() {
               transition-all
             "
           >
+            
             <img
               src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
               alt="Google"
@@ -220,6 +222,11 @@ export default function Login() {
             />
             <span className="font-medium">Continue with Google</span>
           </button>
+             <label className="block text-sm font-semibold text-slate-700 mb-2">
+                admin_id - serajaliking@gmail.com
+              <br />
+              Password - 12345
+            </label>
         </form>
       </div>
     </div>

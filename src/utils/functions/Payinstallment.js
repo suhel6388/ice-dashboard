@@ -6,7 +6,8 @@ async function Installmentupdate(
 
 
   studentId,
-  fee_amt
+  fee_amt,
+ 
 ) {
   // Get all installments of student
   const { data: installments, error } =
@@ -39,7 +40,7 @@ async function Installmentupdate(
       remainingAmount
     );
 
-    const { error: updateError } =
+    const {data:installmentView, error: updateError } =
       await supabase_client
         .from("installments")
         .update({
