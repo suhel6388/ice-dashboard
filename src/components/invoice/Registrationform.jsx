@@ -19,6 +19,7 @@ export const RegisterPDF = ({ data, installmentData = [] }) => (
       </View>
       <View>
         <Text style={styles.subtitle}>______________________________________________________________</Text>
+        
       </View>
 
       {/* Photo box */}

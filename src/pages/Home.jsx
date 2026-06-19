@@ -52,7 +52,7 @@ const Home = () => {
         return;
       }
 
-      const weeklyDeposit = data.reduce(
+      const weeklyDeposit = (data || []).reduce(
         (sum, item) => sum + Number(item.deposit_fee || 0),
         0
       );
@@ -73,7 +73,7 @@ const Home = () => {
         return;
       }
 
-      const todayDeposit = data.reduce(
+      const todayDeposit = (data || []).reduce(
         (sum, item) => sum + Number(item.deposit_fee || 0),
         0
       );
@@ -163,7 +163,7 @@ const Home = () => {
         scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-transparent
         px-2 sm:px-4 py-12 sm:py-16"
       >
-       
+
         {/* Header */}
         <div className="flex justify-between items-center w-full">
            <ProfileMenu/>
@@ -174,7 +174,6 @@ const Home = () => {
 
         {loading && <LoadingSpinner />}
         {error && <p className="text-red-500">{error}</p>}
-        
 
         {/* Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 w-full max-w-7xl mx-auto">
@@ -251,7 +250,7 @@ const Home = () => {
               <h3 className="text-sm sm:text-base mb-2 text-gray-600">
                 {rangeLabel} Deposit Fee
               </h3>
-              <LabelPieChart data_is={students} data_key="deposit_fee"  />
+              <LabelPieChart data_is={students} data_key="deposit_fee" />
             </div>
 
             {/* Expenses - Donut */}
@@ -268,44 +267,7 @@ const Home = () => {
           </div>
         </div>
 
-        {/* Expense Table */}
-        <div className="w-full max-w-7xl mx-auto bg-white rounded-xl shadow p-4 overflow-x-auto">
-          <h3 className="text-sm sm:text-base mb-3 text-gray-600">
-            {rangeLabel} Expenses List
-          </h3>
-          <table className="min-w-full text-sm sm:text-base text-left border-collapse">
-            <thead>
-              <tr className="border-b border-gray-200 text-gray-500">
-                <th className="py-2 px-3 whitespace-nowrap">Date</th>
-                <th className="py-2 px-3 whitespace-nowrap">Expense Name</th>
-                <th className="py-2 px-3 whitespace-nowrap">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              {expenses.length === 0 ? (
-                <tr>
-                  <td colSpan={3} className="py-3 px-3 text-center text-gray-400">
-                    No expenses found for {rangeLabel.toLowerCase()} range
-                  </td>
-                </tr>
-              ) : (
-                expenses.map((exp, idx) => (
-                  <tr key={exp.id || idx} className="border-b border-gray-100">
-                    <td className="py-2 px-3 whitespace-nowrap">
-                      {exp.date ? new Date(exp.date).toLocaleDateString() : "-"}
-                    </td>
-                    <td className="py-2 px-3 whitespace-nowrap">
-                      {exp.expense_name || "-"}
-                    </td>
-                    <td className="py-2 px-3 whitespace-nowrap">
-                      {Number(exp.amount || 0).toLocaleString()}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+       
       </div>
     </div>
   );

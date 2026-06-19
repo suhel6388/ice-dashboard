@@ -1,28 +1,29 @@
 // Create styles
-import {StyleSheet } from '@react-pdf/renderer';
+import {Font, StyleSheet } from '@react-pdf/renderer';
 
-
+ 
  const styles = StyleSheet.create({
   page: { 
     backgroundColor:"#fff",
     color:"#262626",
-    fontFamily:"Helvetica",
+    fontFamily:"Times-Roman",
     fontSize:"12px",
     padding:"5px 50px",
     display:"flex",
    alignItems:"center"
  
   }, 
+ 
 
    title:{
     fontSize:25,
-    fontFamily:"Helvetica-Bold",
+    fontFamily:"Times-Bold",
     
     
    },
    subtitle:{
     fontSize:14,
-     fontFamily:"Helvetica-Bold",
+     fontFamily:"Times-Bold",
      padding:"5px 3px"
 
    },
@@ -92,6 +93,7 @@ import {StyleSheet } from '@react-pdf/renderer';
    marginRight:"10px",
    height:"94%",
    display:"flex",
+   fontFamily:"Times-Roman"
   
 
   },
@@ -124,7 +126,7 @@ r_add: {
 },
 r_receipt:{
   display:"flex",
-  fontFamily:"Helvetica",
+  fontFamily:"Times-Roman",
   fontWeight:"bold",
   fontSize:"12px",
   justifyContent:"center",
@@ -145,6 +147,10 @@ r_table:{
 cell2:{
  
   marginLeft:'33%'
+},
+headvertical: {
+  flexDirection: "column",
+  gap: 4, // if supported
 },
 height:{
 height:"40px"

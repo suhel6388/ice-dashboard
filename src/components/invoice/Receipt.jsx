@@ -2,11 +2,16 @@ import React from 'react';
 import { Page, Text, View, Document, PDFViewer, Image } from '@react-pdf/renderer';
 import styles from './style';
 import { Table, TD, TH, TR } from '@ag-media/react-pdf-table';
-import { supabase_client } from '../../utils/supabaseClient';
 
 // =========================
 // PDF DOCUMENT (used by pdf().toBlob())
 // =========================
+// NOTE: This must stay a plain, SYNCHRONOUS component.
+// @react-pdf/renderer cannot render a Promise — if this is async,
+// <ReceiptDocument .../> resolves to a Promise instead of JSX and
+// nothing renders. Any data that needs fetching (like dueAmount)
+// must be calculated by the caller BEFORE this component is used,
+// and passed in through `data`.
 export const ReceiptDocument = ({ data }) => {
   const dateToday = new Date();
   const today = dateToday.toLocaleDateString();
@@ -21,38 +26,14 @@ export const ReceiptDocument = ({ data }) => {
     fee_amt,
     submit_by,
     no_of_installments,
-  
     payment_mode,
+    dueAmount,
   } = data || {};
-const fetchdue = async (studentId) => {
-  const { data, error } = await supabase_client
-    .from("register_students")
-    .select("course_fee, deposit_fee")
-    .eq("student_id", studentId)
-    .single();
-
-  if (error) {
-    console.log(error);
-    return 0;
-  }
-
-  return Number(data.course_fee) - Number(data.deposit_fee);
-};
-console.log("Receipt No:", receipt_no);
-console.log("Student ID:", student_id);
-console.log("Student Name:", s_name);
-console.log("Father Name:", f_name);
-console.log("Mobile:", mob);
-console.log("Course:", course);
-console.log("Fee Amount:", fee_amt);
-console.log("Submitted By:", submit_by);
-console.log("No of Installments:", no_of_installments);
-console.log("Payment Mode:", payment_mode);
 
   return (
     <Document>
       <Page size={'A6'} orientation="portrait">
-        <View style={styles.border}>
+        <View style={[styles.border]}>
 
           {/* Header */}
           <View style={styles.headinline}>
@@ -90,9 +71,12 @@ console.log("Payment Mode:", payment_mode);
             <Text style={styles.r_no}>Receipt Date - {today}</Text>
           </View>
 
-          {/* Student Id / Name */}
+          {/* Student Id */}
           <View style={styles.headinline}>
             <Text style={styles.r_no}>Student Id - {student_id ?? ""}</Text>
+          </View>
+
+          <View style={styles.headinline}>
             <Text style={styles.r_no}>Student Name - {s_name ?? ""}</Text>
           </View>
 
@@ -157,7 +141,7 @@ console.log("Payment Mode:", payment_mode);
             <TR style={styles.r_table}>
               <TD style={[styles.cell, styles.bold, styles.cell2]}>Due Amount</TD>
               <TD style={[styles.cell, styles.bold]}>
-                {Number(fetchdue(student_id)?? 0).toLocaleString("en-IN", {
+                {Number(dueAmount ?? 0).toLocaleString("en-IN", {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 })}
