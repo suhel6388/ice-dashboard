@@ -11,6 +11,35 @@ All backend endpoints live under Next.js App Router route handlers (`src/app/api
 
 Better Auth handles session cookies at `/api/auth/*`. Every domain API route requires an authenticated session cookie; admin-only endpoints reject `"user"` accounts with `403`.
 
+### Sign Up (`POST /api/auth/signup`)
+
+Public registration endpoint (`src/app/api/auth/signup/route.ts`) that validates input with Zod, creates a Better Auth account with default role `"user"`, and sets the session cookie. (Better Auth's built-in `/api/auth/sign-up/email` is also active via `[...all]`.)
+
+Required fields: `name` (2–80 chars), `email`, `password` (6–100 chars).
+
+```bash
+curl -i -c cookies.txt -X POST http://localhost:3000/api/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Front Desk Staff",
+    "email": "desk@iceinstitute.in",
+    "password": "DeskUser@123"
+  }'
+```
+
+Response (`201`):
+
+```json
+{
+  "user": {
+    "id": "...",
+    "name": "Front Desk Staff",
+    "email": "desk@iceinstitute.in",
+    "role": "user"
+  }
+}
+```
+
 ### Sign In (Email & Password)
 
 ```bash
