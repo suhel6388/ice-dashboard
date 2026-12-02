@@ -4,6 +4,7 @@ try {
   // Ignore if .env not present (e.g., Docker runtime uses container env vars)
 }
 
+import { hashPassword } from "better-auth/crypto";
 import { auth } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
 import { createStudent } from "../src/services/student.service";
@@ -20,12 +21,15 @@ async function ensureUser(params: {
   });
 
   if (existing) {
-    if (existing.role !== params.role) {
-      await prisma.user.update({
-        where: { id: existing.id },
-        data: { role: params.role },
-      });
-    }
+    const hashedPassword = await hashPassword(params.password);
+    await prisma.user.update({
+      where: { id: existing.id },
+      data: { role: params.role, emailVerified: true, name: params.name },
+    });
+    await prisma.account.updateMany({
+      where: { userId: existing.id, providerId: "credential" },
+      data: { password: hashedPassword },
+    });
     return existing;
   }
 
@@ -229,8 +233,8 @@ async function seedDomainData(adminUserId?: string) {
 }
 
 async function main() {
-  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@iceinstitute.in";
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "Admin@12345";
+  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "suhelali72786@gmail.com";
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "SUhelali@72786";
   const staffEmail = process.env.SEED_STAFF_EMAIL ?? "staff@iceinstitute.in";
   const staffPassword = process.env.SEED_STAFF_PASSWORD ?? "Staff@12345";
 

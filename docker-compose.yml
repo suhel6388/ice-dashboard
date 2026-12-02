@@ -34,8 +34,8 @@ services:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-ice-computer-institute-dev-secret-change-in-production-2026}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
-      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@iceinstitute.in}
-      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-Admin@12345}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-suhelali72786@gmail.com}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-SUhelali@72786}
       SEED_STAFF_EMAIL: ${SEED_STAFF_EMAIL:-staff@iceinstitute.in}
       SEED_STAFF_PASSWORD: ${SEED_STAFF_PASSWORD:-Staff@12345}
 

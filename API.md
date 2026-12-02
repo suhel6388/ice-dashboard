@@ -46,8 +46,8 @@ Response (`201`):
 curl -i -c cookies.txt -X POST http://localhost:3000/api/auth/sign-in/email \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "admin@iceinstitute.in",
-    "password": "Admin@12345"
+    "email": "suhelali72786@gmail.com",
+    "password": "SUhelali@72786"
   }'
 ```
 
