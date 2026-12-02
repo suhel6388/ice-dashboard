@@ -1,9 +1,0 @@
-*{
-    background-color: linear-gradient(to right, #f59e0b, #fcd34d, #171716);
-
-}
-
-.white-date-icon::-webkit-calendar-picker-indicator {
-    filter: invert(1);
-    cursor: pointer; /* Optional: improves user experience */
-}

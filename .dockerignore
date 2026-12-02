@@ -1,0 +1,8 @@
+node_modules
+.next
+.git
+.hallmark
+dist
+npm-debug.log*
+*.tsbuildinfo
+src/generated/prisma

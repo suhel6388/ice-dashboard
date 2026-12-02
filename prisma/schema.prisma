@@ -1,0 +1,193 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  HALF_DAY
+  ABSENT
+}
+
+// -----------------------------------------------------------------------------
+// Better Auth Core Models
+// -----------------------------------------------------------------------------
+
+model User {
+  id            String              @id
+  name          String
+  email         String              @unique
+  emailVerified Boolean             @default(false) @map("email_verified")
+  image         String?
+  role          String              @default("user")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+
+  sessions      Session[]
+  accounts      Account[]
+  attendances   StudentAttendance[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime @map("expires_at")
+  token     String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @map("user_id")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// -----------------------------------------------------------------------------
+// ICE Computer Institute Domain Models
+// -----------------------------------------------------------------------------
+
+model RegisterStudent {
+  studentId       String   @id @map("student_id")
+  srNo            BigInt   @default(autoincrement()) @map("sr_no")
+  addDate         DateTime @default(now()) @map("add_date") @db.Timestamptz(6)
+  sName           String   @map("s_name") @db.VarChar(80)
+  fName           String   @map("f_name") @db.VarChar(80)
+  mName           String   @map("m_name") @db.VarChar(80)
+  dob             DateTime @db.Date
+  gender          String   @db.VarChar(16)
+  course          String   @db.VarChar(40)
+  addFee          Float    @map("add_fee")
+  admissionDate   DateTime @map("admision_date") @db.Date
+  courseFee       Float    @map("course_fee")
+  depositFee      Float    @map("deposit_fee")
+  mob             String   @db.VarChar(15)
+  address         String   @db.VarChar(200)
+  courseDuration  String?  @map("course_duration") @db.VarChar(40)
+  noOfInstallment BigInt?  @map("no_of_installment")
+
+  fees            AddFee[]
+  installments    Installment[]
+  attendances     StudentAttendance[]
+
+  @@index([admissionDate])
+  @@index([course])
+  @@map("register_students")
+}
+
+model AddFee {
+  id          BigInt   @id @default(autoincrement())
+  entryDate   DateTime @default(now()) @map("entry_date") @db.Timestamptz(6)
+  studentId   String   @map("student_id")
+  sName       String   @map("s_name") @db.VarChar(80)
+  course      String   @db.VarChar(40)
+  date        DateTime @db.Date
+  receiptNo   BigInt   @unique @map("receipt_no")
+  feeAmt      Float    @map("fee_amt")
+  mob         String   @db.VarChar(15)
+  submitBy    String?  @map("submit_by") @db.VarChar(60)
+  paymentMode String?  @map("payment_mode") @db.VarChar(40)
+  fName       String?  @map("f_name") @db.VarChar(80)
+
+  student     RegisterStudent @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([date])
+  @@map("add_fee")
+}
+
+model Installment {
+  srNo          BigInt    @id @default(autoincrement()) @map("sr_no")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  installmentNo BigInt?   @map("installment_no")
+  dueDate       DateTime? @map("due_date") @db.Date
+  amount        Float?
+  paidAmount    Float?    @default(0) @map("paid_amount")
+  paidDate      DateTime? @map("paid_date") @db.Date
+  studentId     String    @map("student_id")
+  sName         String?   @map("s_name") @db.VarChar(80)
+
+  student       RegisterStudent @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
+
+  @@index([studentId, installmentNo])
+  @@index([dueDate])
+  @@map("installments")
+}
+
+model AddExpense {
+  id          BigInt   @id @default(autoincrement())
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  title       String   @db.VarChar(80)
+  category    String   @db.VarChar(60)
+  amount      Float
+  date        DateTime @db.Date
+  paymentMode String   @map("paymentMode") @db.VarChar(30)
+  description String   @db.VarChar(200)
+
+  @@index([date])
+  @@index([category])
+  @@map("add_expenses")
+}
+
+model StudentAttendance {
+  id              BigInt           @id @default(autoincrement())
+  studentId       String           @map("student_id")
+  attendanceDate  DateTime         @map("attendance_date") @db.Date
+  checkInAt       DateTime         @map("check_in_at") @db.Timestamptz(6)
+  checkOutAt      DateTime?        @map("check_out_at") @db.Timestamptz(6)
+  durationMinutes Int?             @map("duration_minutes")
+  status          AttendanceStatus @default(PRESENT)
+  batch           String?          @db.VarChar(40)
+  notes           String?          @db.VarChar(200)
+  markedById      String?          @map("marked_by_id")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student         RegisterStudent  @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
+  markedBy        User?            @relation(fields: [markedById], references: [id], onDelete: SetNull)
+
+  @@index([attendanceDate, studentId])
+  @@index([studentId, checkOutAt])
+  @@map("student_attendance")
+}

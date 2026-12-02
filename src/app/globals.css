@@ -1,0 +1,147 @@
+/* Hallmark · shape: Split Studio · genre: modern-minimal · theme: Terrazzo (deal 1/3, seed modern-stylish-attractive-computer-60be·2985452f·2026-12-02·r0) · redesign: full
+ * hero: Stage · nav: slab · footer: mast · imagery: photographs, library 3, natural con=4 · signature: filterable course specification table and hard-offset framed campus lab photography · terrazzo: off-white
+ * axes: light/geometric-sans/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · cut: eliminated all serif editorial styling and dark gradients in favour of wide Syne geometry, hard-offset white plates, and real campus photography */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
+:root {
+  --color-sheet: var(--color-plate);
+  --color-rule-2: var(--color-ink-2);
+  --color-warning: oklch(56% 0.14 70);
+  --font-display: var(--font-syne, "Syne"), ui-sans-serif, sans-serif;
+  --font-body: var(--font-onest, "Onest"), ui-sans-serif, sans-serif;
+  --font-outlier: var(--font-jetbrains, "JetBrains Mono"), ui-monospace, monospace;
+}
+
+/* Shared Terrazzo control, surface & input primitives */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 var(--space-lg);
+  border: var(--rule-bar) solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+
+.btn-primary:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-primary:disabled,
+.btn-primary[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 var(--space-lg);
+  border: var(--rule-bar) solid var(--color-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+
+.btn-quiet:hover {
+  background: var(--color-paper-2);
+}
+
+.btn-quiet:active {
+  transform: translateY(1px);
+}
+
+.btn-quiet:disabled,
+.btn-quiet[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.sheet-surface {
+  background: var(--color-plate);
+  border: var(--rule-bar) solid var(--color-ink);
+  box-shadow: 8px 8px 0 var(--color-paper-3);
+}
+
+.well-surface {
+  background: var(--color-paper-2);
+  border-top: var(--rule-bar) solid var(--color-ink);
+}
+
+.field-input {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--rule-hair) solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-plate);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  outline: 2px solid transparent;
+  outline-offset: -3px;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+.field-input::placeholder {
+  color: var(--color-muted);
+}
+
+.field-input:hover {
+  background: var(--color-paper);
+}
+
+.field-input:focus-visible {
+  outline-color: var(--color-focus);
+  border-color: var(--color-ink);
+}
+
+.field-input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.field-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-quiet,
+  .field-input {
+    transition: none;
+  }
+}

@@ -1,16 +1,33 @@
-# Logss
+# Logs
 logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
 
+# Dependencies & Build
 node_modules
+.next
+out
 dist
 dist-ssr
+*.tsbuildinfo
+next-env.d.ts
+
+# Generated Prisma Client
+src/generated/prisma
+
+# Env
+.env
+.env.local
 *.local
+
+# Hallmark runtime artifacts
+.hallmark/before/
+.hallmark/before.txt
+.hallmark/before.json
+.hallmark/compare.html
 
 # Editor directories and files
 .vscode/*
