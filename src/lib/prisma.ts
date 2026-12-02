@@ -9,7 +9,7 @@ const globalForPrisma = globalThis as unknown as {
 
 const connectionString =
   process.env.DATABASE_URL ??
-  "postgresql://postgres:postgres@localhost:5432/ice_dashboard?schema=public";
+  "postgresql://admin:123@localhost:5432/ice_dashboard?schema=public";
 
 const pool =
   globalForPrisma.pgPool ??
