@@ -360,8 +360,8 @@ export function ExpensesWorkspace({ canDelete = false }: { canDelete?: boolean }
           aria-modal="true"
           aria-label="Add expense"
         >
-          <div className="w-full max-w-lg bg-[var(--color-sheet)] h-full overflow-y-auto border-l-2 border-[var(--color-ink)] p-6">
-            <div className="flex items-center justify-between pb-4 border-b-2 border-[var(--color-rule-2)]">
+          <div className="w-full max-w-lg bg-white/90 backdrop-blur-2xl h-full overflow-y-auto rounded-l-[28px] border-l border-white p-6 sm:p-8 shadow-2xl">
+            <div className="flex items-center justify-between pb-4 border-b border-[var(--color-rule)]">
               <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold">
                 Add expense
               </h2>

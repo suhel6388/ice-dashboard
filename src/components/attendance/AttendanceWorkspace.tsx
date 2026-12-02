@@ -282,7 +282,7 @@ export function AttendanceWorkspace({ canAdminEdit = false }: { canAdminEdit?: b
       {/* Check-In / Check-Out Desk */}
       <form
         onSubmit={handleCheckIn}
-        className="sheet-surface p-5 border-t-2 border-[var(--color-accent)] space-y-4"
+        className="sheet-surface p-6 space-y-4"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--color-ink)]">

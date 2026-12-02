@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 
 type TabId = "admissions" | "fees" | "attendance";
 
@@ -30,9 +31,9 @@ export function PortalSwitcher() {
       <div
         role="tablist"
         aria-label="Portal modules"
-        className="inline-flex flex-wrap border-2 border-[var(--color-ink)] bg-[var(--color-plate)] mb-6"
+        className="inline-flex flex-wrap gap-1.5 glass-pill p-1.5 mb-6"
       >
-        {TABS.map((tab, idx) => {
+        {TABS.map((tab) => {
           const selected = active === tab.id;
           return (
             <button
@@ -41,30 +42,35 @@ export function PortalSwitcher() {
               role="tab"
               aria-selected={selected}
               onClick={() => setActive(tab.id)}
-              className={`min-h-[44px] px-5 font-[family-name:var(--font-body)] text-sm font-medium cursor-pointer transition-colors ${
-                idx > 0 ? "border-l-2 border-[var(--color-ink)]" : ""
-              } ${
-                selected
-                  ? "bg-[var(--color-ink)] text-[var(--color-paper)]"
-                  : "bg-[var(--color-plate)] text-[var(--color-ink)] hover:bg-[var(--color-accent-soft)]"
+              className={`relative px-5 py-2.5 rounded-full text-sm font-medium cursor-pointer transition-colors ${
+                selected ? "text-white" : "text-[var(--color-ink-2)] hover:text-[var(--color-accent)]"
               }`}
             >
-              {tab.label}
+              {selected && (
+                <motion.span
+                  layoutId="portal-switcher-pill"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  className="absolute inset-0 rounded-full bg-[#6f4df6]"
+                />
+              )}
+              <span className="relative z-10">{tab.label}</span>
             </button>
           );
         })}
       </div>
 
-      <div
-        className="terrazzo-card p-6 md:p-8"
-        data-slot="portal-preview"
-        data-kind="product"
+      <motion.div
+        key={active}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+        className="glass-panel p-6 md:p-8"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-4 pb-4 border-b-2 border-[var(--color-ink)]">
-          <h3 className="font-[family-name:var(--font-display)] font-bold text-xl text-[var(--color-ink)]">
+        <div className="flex flex-wrap items-baseline justify-between gap-4 pb-4 border-b border-[var(--color-rule)]">
+          <h3 className="text-xl font-bold text-[var(--color-ink)]">
             {TABS.find((t) => t.id === active)?.label}
           </h3>
-          <span className="font-[family-name:var(--font-body)] text-sm text-[var(--color-muted)]">
+          <span className="text-sm text-[var(--color-muted)]">
             {TABS.find((t) => t.id === active)?.summary}
           </span>
         </div>
@@ -73,35 +79,35 @@ export function PortalSwitcher() {
           <div className="overflow-x-auto mt-4">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b-2 border-[var(--color-ink)]">
-                  <th className="py-2.5 pr-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)]">Student ID</th>
-                  <th className="py-2.5 pr-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)]">Student Name</th>
-                  <th className="py-2.5 pr-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)]">Course</th>
-                  <th className="py-2.5 pr-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)] text-right">Course Fee</th>
-                  <th className="py-2.5 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)] text-right">Installments</th>
+                <tr className="border-b border-[var(--color-rule)] text-xs font-semibold text-[var(--color-muted)]">
+                  <th className="py-3 pr-4">Student ID</th>
+                  <th className="py-3 pr-4">Student Name</th>
+                  <th className="py-3 pr-4">Course</th>
+                  <th className="py-3 pr-4 text-right">Course Fee</th>
+                  <th className="py-3 text-right">Installments</th>
                 </tr>
               </thead>
               <tbody>
-                <tr className="terrazzo-spec-row">
-                  <td className="py-3 pr-4 font-[family-name:var(--font-outlier)] text-sm text-[var(--color-accent)]">ICE20261</td>
-                  <td className="py-3 pr-4 font-[family-name:var(--font-body)]">Sample Candidate A</td>
-                  <td className="py-3 pr-4 font-[family-name:var(--font-body)] font-medium">ADCA</td>
-                  <td className="py-3 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">₹12,000.00</td>
-                  <td className="py-3 num font-[family-name:var(--font-outlier)] text-sm text-right">6</td>
+                <tr className="glass-table-row">
+                  <td className="py-3.5 pr-4 font-[family-name:var(--font-outlier)] text-sm text-[#6f4df6] font-semibold">ICE20261</td>
+                  <td className="py-3.5 pr-4 text-sm font-medium">Sample Candidate A</td>
+                  <td className="py-3.5 pr-4"><span className="px-2.5 py-0.5 rounded-full bg-[#ebe6ff] text-[#5b38e6] text-xs font-semibold">ADCA</span></td>
+                  <td className="py-3.5 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">₹12,000.00</td>
+                  <td className="py-3.5 num font-[family-name:var(--font-outlier)] text-sm text-right">6</td>
                 </tr>
-                <tr className="terrazzo-spec-row">
-                  <td className="py-3 pr-4 font-[family-name:var(--font-outlier)] text-sm text-[var(--color-accent)]">ICE20262</td>
-                  <td className="py-3 pr-4 font-[family-name:var(--font-body)]">Sample Candidate B</td>
-                  <td className="py-3 pr-4 font-[family-name:var(--font-body)] font-medium">TALLY PRIME</td>
-                  <td className="py-3 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">₹4,500.00</td>
-                  <td className="py-3 num font-[family-name:var(--font-outlier)] text-sm text-right">3</td>
+                <tr className="glass-table-row">
+                  <td className="py-3.5 pr-4 font-[family-name:var(--font-outlier)] text-sm text-[#6f4df6] font-semibold">ICE20262</td>
+                  <td className="py-3.5 pr-4 text-sm font-medium">Sample Candidate B</td>
+                  <td className="py-3.5 pr-4"><span className="px-2.5 py-0.5 rounded-full bg-[#f9e8be] text-[#5a4312] text-xs font-semibold">TALLY PRIME</span></td>
+                  <td className="py-3.5 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">₹4,500.00</td>
+                  <td className="py-3.5 num font-[family-name:var(--font-outlier)] text-sm text-right">3</td>
                 </tr>
-                <tr className="terrazzo-spec-row">
-                  <td className="py-3 pr-4 font-[family-name:var(--font-outlier)] text-sm text-[var(--color-accent)]">ICE20263</td>
-                  <td className="py-3 pr-4 font-[family-name:var(--font-body)]">Sample Candidate C</td>
-                  <td className="py-3 pr-4 font-[family-name:var(--font-body)] font-medium">O LEVEL</td>
-                  <td className="py-3 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">₹16,000.00</td>
-                  <td className="py-3 num font-[family-name:var(--font-outlier)] text-sm text-right">4</td>
+                <tr className="glass-table-row">
+                  <td className="py-3.5 pr-4 font-[family-name:var(--font-outlier)] text-sm text-[#6f4df6] font-semibold">ICE20263</td>
+                  <td className="py-3.5 pr-4 text-sm font-medium">Sample Candidate C</td>
+                  <td className="py-3.5 pr-4"><span className="px-2.5 py-0.5 rounded-full bg-[#ebe6ff] text-[#5b38e6] text-xs font-semibold">O LEVEL</span></td>
+                  <td className="py-3.5 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">₹16,000.00</td>
+                  <td className="py-3.5 num font-[family-name:var(--font-outlier)] text-sm text-right">4</td>
                 </tr>
               </tbody>
             </table>
@@ -112,28 +118,28 @@ export function PortalSwitcher() {
           <div className="overflow-x-auto mt-4">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b-2 border-[var(--color-ink)]">
-                  <th className="py-2.5 pr-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)]">Receipt No</th>
-                  <th className="py-2.5 pr-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)]">Student ID</th>
-                  <th className="py-2.5 pr-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)]">Payment Mode</th>
-                  <th className="py-2.5 pr-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)] text-right">Paid</th>
-                  <th className="py-2.5 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)] text-right">Balance Due</th>
+                <tr className="border-b border-[var(--color-rule)] text-xs font-semibold text-[var(--color-muted)]">
+                  <th className="py-3 pr-4">Receipt No</th>
+                  <th className="py-3 pr-4">Student ID</th>
+                  <th className="py-3 pr-4">Payment Mode</th>
+                  <th className="py-3 pr-4 text-right">Paid</th>
+                  <th className="py-3 text-right">Balance Due</th>
                 </tr>
               </thead>
               <tbody>
-                <tr className="terrazzo-spec-row">
-                  <td className="py-3 pr-4 font-[family-name:var(--font-outlier)] text-sm text-[var(--color-accent)]">#1001</td>
-                  <td className="py-3 pr-4 font-[family-name:var(--font-outlier)] text-sm">ICE20261</td>
-                  <td className="py-3 pr-4 font-[family-name:var(--font-body)]">UPI</td>
-                  <td className="py-3 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">₹2,000.00</td>
-                  <td className="py-3 num font-[family-name:var(--font-outlier)] text-sm text-right">₹7,000.00</td>
+                <tr className="glass-table-row">
+                  <td className="py-3.5 pr-4 font-[family-name:var(--font-outlier)] text-sm text-[#6f4df6] font-semibold">#1001</td>
+                  <td className="py-3.5 pr-4 font-[family-name:var(--font-outlier)] text-sm">ICE20261</td>
+                  <td className="py-3.5 pr-4 text-sm">UPI</td>
+                  <td className="py-3.5 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">₹2,000.00</td>
+                  <td className="py-3.5 num font-[family-name:var(--font-outlier)] text-sm text-right">₹7,000.00</td>
                 </tr>
-                <tr className="terrazzo-spec-row">
-                  <td className="py-3 pr-4 font-[family-name:var(--font-outlier)] text-sm text-[var(--color-accent)]">#1002</td>
-                  <td className="py-3 pr-4 font-[family-name:var(--font-outlier)] text-sm">ICE20262</td>
-                  <td className="py-3 pr-4 font-[family-name:var(--font-body)]">Cash</td>
-                  <td className="py-3 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">₹1,500.00</td>
-                  <td className="py-3 num font-[family-name:var(--font-outlier)] text-sm text-right">₹1,500.00</td>
+                <tr className="glass-table-row">
+                  <td className="py-3.5 pr-4 font-[family-name:var(--font-outlier)] text-sm text-[#6f4df6] font-semibold">#1002</td>
+                  <td className="py-3.5 pr-4 font-[family-name:var(--font-outlier)] text-sm">ICE20262</td>
+                  <td className="py-3.5 pr-4 text-sm">Cash</td>
+                  <td className="py-3.5 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">₹1,500.00</td>
+                  <td className="py-3.5 num font-[family-name:var(--font-outlier)] text-sm text-right">₹1,500.00</td>
                 </tr>
               </tbody>
             </table>
@@ -144,38 +150,38 @@ export function PortalSwitcher() {
           <div className="overflow-x-auto mt-4">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b-2 border-[var(--color-ink)]">
-                  <th className="py-2.5 pr-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)]">Student ID</th>
-                  <th className="py-2.5 pr-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)]">Batch</th>
-                  <th className="py-2.5 pr-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)] text-right">Check In</th>
-                  <th className="py-2.5 pr-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)] text-right">Check Out</th>
-                  <th className="py-2.5 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)] text-right">Duration</th>
+                <tr className="border-b border-[var(--color-rule)] text-xs font-semibold text-[var(--color-muted)]">
+                  <th className="py-3 pr-4">Student ID</th>
+                  <th className="py-3 pr-4">Batch</th>
+                  <th className="py-3 pr-4 text-right">Check In</th>
+                  <th className="py-3 pr-4 text-right">Check Out</th>
+                  <th className="py-3 text-right">Duration</th>
                 </tr>
               </thead>
               <tbody>
-                <tr className="terrazzo-spec-row">
-                  <td className="py-3 pr-4 font-[family-name:var(--font-outlier)] text-sm text-[var(--color-accent)]">ICE20261</td>
-                  <td className="py-3 pr-4 font-[family-name:var(--font-body)]">Morning</td>
-                  <td className="py-3 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">08:02</td>
-                  <td className="py-3 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">10:05</td>
-                  <td className="py-3 num font-[family-name:var(--font-outlier)] text-sm text-right">2h 03m</td>
+                <tr className="glass-table-row">
+                  <td className="py-3.5 pr-4 font-[family-name:var(--font-outlier)] text-sm text-[#6f4df6] font-semibold">ICE20261</td>
+                  <td className="py-3.5 pr-4 text-sm">Morning</td>
+                  <td className="py-3.5 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">08:02</td>
+                  <td className="py-3.5 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">10:05</td>
+                  <td className="py-3.5 num font-[family-name:var(--font-outlier)] text-sm text-right">2h 03m</td>
                 </tr>
-                <tr className="terrazzo-spec-row">
-                  <td className="py-3 pr-4 font-[family-name:var(--font-outlier)] text-sm text-[var(--color-accent)]">ICE20262</td>
-                  <td className="py-3 pr-4 font-[family-name:var(--font-body)]">Forenoon</td>
-                  <td className="py-3 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">10:34</td>
-                  <td className="py-3 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right text-[var(--color-accent)]">In Lab</td>
-                  <td className="py-3 num font-[family-name:var(--font-outlier)] text-sm text-right">Active</td>
+                <tr className="glass-table-row">
+                  <td className="py-3.5 pr-4 font-[family-name:var(--font-outlier)] text-sm text-[#6f4df6] font-semibold">ICE20262</td>
+                  <td className="py-3.5 pr-4 text-sm">Forenoon</td>
+                  <td className="py-3.5 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right">10:34</td>
+                  <td className="py-3.5 pr-4 num font-[family-name:var(--font-outlier)] text-sm text-right text-[#6f4df6] font-semibold">In Lab</td>
+                  <td className="py-3.5 num font-[family-name:var(--font-outlier)] text-sm text-right">Active</td>
                 </tr>
               </tbody>
             </table>
           </div>
         )}
 
-        <p className="mt-4 font-[family-name:var(--font-body)] text-sm text-[var(--color-muted)]">
-          Sample portal ledger shown for demonstration. Live records require administrator or desk sign-in.
+        <p className="mt-4 text-xs text-[var(--color-muted)]">
+          Sample portal records shown for preview. Live institute records require administrator or desk sign-in.
         </p>
-      </div>
+      </motion.div>
     </div>
   );
 }
