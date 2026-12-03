@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Plus, Trash2, X } from "lucide-react";
 import { EXPENSE_CATEGORIES, PAYMENT_MODES, formatDateISO, formatINR } from "@/lib/constants";
-import { EmptyState, ErrorBanner, TableSkeleton } from "@/components/ui/DataState";
+import { EmptyState, ErrorBanner, StatusBadge, TableSkeleton } from "@/components/ui/DataState";
 import { BreakdownPieChart } from "@/components/charts/DashboardCharts";
 
 interface ExpenseRow {
@@ -172,9 +172,9 @@ export function ExpensesWorkspace({ canDelete = false }: { canDelete?: boolean }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b-2 border-[var(--color-ink)]">
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-[var(--color-rule)]">
         <div>
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-[var(--color-ink)]">
+          <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-ink)]">
             Expense Register
           </h1>
           <p className="mt-1 text-sm text-[var(--color-muted)]">
@@ -188,28 +188,28 @@ export function ExpensesWorkspace({ canDelete = false }: { canDelete?: boolean }
         </button>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 border-t-2 border-[var(--color-ink)] sheet-surface">
-        <div className="p-4 border-b lg:border-b-0 lg:border-r border-[var(--color-rule)]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Total Expenses</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num text-[var(--color-error)]">
             {formatINR(summary.totalExpense)}
           </div>
         </div>
-        <div className="p-4 border-b lg:border-b-0 lg:border-r border-[var(--color-rule)]">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Transactions</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num">
             {summary.totalTransactions}
           </div>
         </div>
-        <div className="p-4 border-r border-[var(--color-rule)]">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Average Payout</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num">
             {formatINR(summary.avgExpense)}
           </div>
         </div>
-        <div className="p-4">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Top Category</div>
-          <div className="mt-1 font-[family-name:var(--font-display)] text-xl font-semibold">
+          <div className="mt-1 font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-accent)]">
             {summary.topCategory}
           </div>
         </div>
@@ -297,8 +297,12 @@ export function ExpensesWorkspace({ canDelete = false }: { canDelete?: boolean }
                         <div className="text-xs text-[var(--color-muted)]">{r.description}</div>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-sm">{r.category}</td>
-                    <td className="py-3 px-4 text-sm">{r.paymentMode}</td>
+                    <td className="py-3 px-4 text-sm">
+                      <StatusBadge label={r.category} tone="accent" />
+                    </td>
+                    <td className="py-3 px-4 text-sm">
+                      <StatusBadge label={r.paymentMode} tone="neutral" />
+                    </td>
                     <td className="py-3 px-4 num font-[family-name:var(--font-outlier)] text-sm text-right font-medium">
                       {formatINR(r.amount)}
                     </td>

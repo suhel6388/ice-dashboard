@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Plus, Download, Printer, Search, X } from "lucide-react";
+import { Plus, Download, Printer, Search, X, ArrowUpDown } from "lucide-react";
 import * as XLSX from "xlsx";
 import { PAYMENT_MODES, formatDateISO, formatINR } from "@/lib/constants";
-import { EmptyState, ErrorBanner, TableSkeleton } from "@/components/ui/DataState";
+import { EmptyState, ErrorBanner, StatusBadge, TableSkeleton } from "@/components/ui/DataState";
 import { openReceiptPdf, type InstitutePdfMeta } from "@/components/pdf/PdfGenerators";
 import { BreakdownPieChart } from "@/components/charts/DashboardCharts";
 
@@ -43,6 +43,8 @@ export function FeesWorkspace() {
 
   const [searchInput, setSearchInput] = useState(search);
   const [records, setRecords] = useState<FeeRecord[]>([]);
+  const [sortKey, setSortKey] = useState<"receiptNo" | "date" | "feeAmt">("receiptNo");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [summary, setSummary] = useState({
@@ -239,15 +241,31 @@ export function FeesWorkspace() {
     XLSX.writeFile(wb, `ice-fee-ledger-${new Date().toISOString().slice(0, 10)}.xlsx`);
   }
 
+  const sortedRecords = [...records].sort((a, b) => {
+    const dir = sortDir === "asc" ? 1 : -1;
+    if (sortKey === "receiptNo" || sortKey === "feeAmt") {
+      return (a[sortKey] - b[sortKey]) * dir;
+    }
+    return a.date.localeCompare(b.date) * dir;
+  });
+
+  function toggleSort(key: "receiptNo" | "date" | "feeAmt") {
+    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else {
+      setSortKey(key);
+      setSortDir("desc");
+    }
+  }
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b-2 border-[var(--color-ink)]">
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-[var(--color-rule)]">
         <div>
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-[var(--color-ink)]">
-            Fee Ledger &amp; Receipts
+          <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-ink)]">
+            Fee Ledger &amp; Serial Receipts
           </h1>
           <p className="mt-1 text-sm text-[var(--color-muted)]">
-            Collect fees, auto-settle installments FIFO, and print A6 receipts.
+            Collect fees, auto-settle installments FIFO, and print A5 serial receipts.
           </p>
         </div>
 
@@ -264,28 +282,28 @@ export function FeesWorkspace() {
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 border-t-2 border-[var(--color-ink)] sheet-surface">
-        <div className="p-4 border-b lg:border-b-0 lg:border-r border-[var(--color-rule)]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Filtered Total</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num text-[var(--color-ink)]">
             {formatINR(summary.totalAmount)}
           </div>
         </div>
-        <div className="p-4 border-b lg:border-b-0 lg:border-r border-[var(--color-rule)]">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Receipts Count</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num text-[var(--color-accent)]">
             {summary.totalCount}
           </div>
         </div>
-        <div className="p-4 border-r border-[var(--color-rule)]">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Today Collected</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num text-[var(--color-success)]">
             {formatINR(summary.todayAmount)}
           </div>
         </div>
-        <div className="p-4">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Last 7 Days</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num text-[var(--color-ink)]">
             {formatINR(summary.weekAmount)}
           </div>
         </div>
@@ -360,18 +378,33 @@ export function FeesWorkspace() {
         <div className="sheet-surface overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b-2 border-[var(--color-rule-2)]">
-                <th className="py-3 px-4 text-sm text-[var(--color-muted)] font-medium">Receipt No</th>
-                <th className="py-3 px-4 text-sm text-[var(--color-muted)] font-medium">Date</th>
+              <tr className="border-b border-[var(--color-rule-2)]">
+                <th className="py-3 px-4 text-sm text-[var(--color-muted)] font-medium">
+                  <button type="button" onClick={() => toggleSort("receiptNo")} className="inline-flex items-center gap-1 hover:text-[var(--color-ink)] cursor-pointer">
+                    <span>Receipt No</span>
+                    <ArrowUpDown size={13} />
+                  </button>
+                </th>
+                <th className="py-3 px-4 text-sm text-[var(--color-muted)] font-medium">
+                  <button type="button" onClick={() => toggleSort("date")} className="inline-flex items-center gap-1 hover:text-[var(--color-ink)] cursor-pointer">
+                    <span>Date</span>
+                    <ArrowUpDown size={13} />
+                  </button>
+                </th>
                 <th className="py-3 px-4 text-sm text-[var(--color-muted)] font-medium">Student</th>
                 <th className="py-3 px-4 text-sm text-[var(--color-muted)] font-medium">Course</th>
                 <th className="py-3 px-4 text-sm text-[var(--color-muted)] font-medium">Mode</th>
-                <th className="py-3 px-4 text-sm text-[var(--color-muted)] font-medium text-right">Amount</th>
+                <th className="py-3 px-4 text-sm text-[var(--color-muted)] font-medium text-right">
+                  <button type="button" onClick={() => toggleSort("feeAmt")} className="inline-flex items-center gap-1 hover:text-[var(--color-ink)] cursor-pointer">
+                    <span>Amount</span>
+                    <ArrowUpDown size={13} />
+                  </button>
+                </th>
                 <th className="py-3 px-4 text-sm text-[var(--color-muted)] font-medium text-right">Receipt</th>
               </tr>
             </thead>
             <tbody>
-              {records.map((r) => (
+              {sortedRecords.map((r) => (
                 <tr key={r.id} className="border-t border-[var(--color-rule)] hover:bg-[var(--color-paper-2)]">
                   <td className="py-3 px-4 font-[family-name:var(--font-outlier)] text-sm font-medium">
                     {institute?.receiptPrefix
@@ -390,7 +423,9 @@ export function FeesWorkspace() {
                     </div>
                   </td>
                   <td className="py-3 px-4 text-sm">{r.course}</td>
-                  <td className="py-3 px-4 text-sm">{r.paymentMode ?? "Cash"}</td>
+                  <td className="py-3 px-4 text-sm">
+                    <StatusBadge label={r.paymentMode ?? "Cash"} tone="neutral" />
+                  </td>
                   <td className="py-3 px-4 num font-[family-name:var(--font-outlier)] text-sm text-right font-medium">
                     {formatINR(r.feeAmt)}
                   </td>

@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, ChevronDown, ChevronRight } from "lucide-react";
 import { formatINR } from "@/lib/constants";
-import { EmptyState, ErrorBanner, TableSkeleton } from "@/components/ui/DataState";
+import { EmptyState, ErrorBanner, StatusBadge, TableSkeleton } from "@/components/ui/DataState";
 
 interface InstallmentSummaryRow {
   studentId: string;
@@ -107,9 +107,9 @@ export function InstallmentsWorkspace({ feeBasePath = "/dashboard/fees" }: { fee
 
   return (
     <div className="space-y-6">
-      <div className="pb-4 border-b-2 border-[var(--color-ink)]">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-[var(--color-ink)]">
-          Installment Schedule &amp; Dues
+      <div className="pb-4 border-b border-[var(--color-rule)]">
+        <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-ink)]">
+          Pending Fees &amp; Installment Schedule
         </h1>
         <p className="mt-1 text-sm text-[var(--color-muted)]">
           Track monthly due dates, overdue accounts, and settle payments in order.
@@ -117,28 +117,28 @@ export function InstallmentsWorkspace({ feeBasePath = "/dashboard/fees" }: { fee
       </div>
 
       {/* Summary Bar */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 border-t-2 border-[var(--color-ink)] sheet-surface">
-        <div className="p-4 border-b lg:border-b-0 lg:border-r border-[var(--color-rule)]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Total Pending</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num">
             {formatINR(summary.totalPendingAmount)}
           </div>
         </div>
-        <div className="p-4 border-b lg:border-b-0 lg:border-r border-[var(--color-rule)]">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Overdue Students</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num text-[var(--color-error)]">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num text-[var(--color-error)]">
             {summary.overdueCount}
           </div>
         </div>
-        <div className="p-4 border-r border-[var(--color-rule)]">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Current Due (30d)</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num text-[var(--color-warning)]">
             {summary.currentDueCount}
           </div>
         </div>
-        <div className="p-4">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Fully Paid</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num text-[var(--color-success)]">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num text-[var(--color-success)]">
             {summary.paidCount}
           </div>
         </div>
@@ -241,11 +241,19 @@ export function InstallmentsWorkspace({ feeBasePath = "/dashboard/fees" }: { fee
             <tbody>
               {items.map((row) => {
                 const expanded = expandedId === row.studentId;
+                const badgeTone =
+                  row.status === "Overdue"
+                    ? "danger"
+                    : row.status === "Paid"
+                      ? "success"
+                      : row.status === "Current Due"
+                        ? "warning"
+                        : "accent";
                 return (
-                  <tr key={row.studentId} className="border-t border-[var(--color-rule)]">
-                    <td colSpan={7} className="p-0">
-                      <div className="grid grid-cols-7 items-center hover:bg-[var(--color-paper-2)]">
-                        <div className="py-3 px-4 flex items-center gap-2">
+                  <Fragment key={row.studentId}>
+                    <tr className="border-t border-[var(--color-rule)] hover:bg-[var(--color-paper-2)]">
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() =>
@@ -253,7 +261,7 @@ export function InstallmentsWorkspace({ feeBasePath = "/dashboard/fees" }: { fee
                             }
                             aria-expanded={expanded}
                             aria-label={`Toggle installment breakdown for ${row.sName}`}
-                            className="p-1 cursor-pointer"
+                            className="p-1 rounded-[6px] hover:bg-[var(--color-paper-3)] cursor-pointer"
                           >
                             {expanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                           </button>
@@ -266,47 +274,41 @@ export function InstallmentsWorkspace({ feeBasePath = "/dashboard/fees" }: { fee
                             </div>
                           </div>
                         </div>
+                      </td>
 
-                        <div className="py-3 px-4 text-sm">{row.course}</div>
-                        <div className="py-3 px-4 font-[family-name:var(--font-outlier)] text-sm">
-                          {row.nextDueDate ?? "—"}
-                        </div>
-                        <div className="py-3 px-4 num font-[family-name:var(--font-outlier)] text-sm text-right">
-                          {formatINR(row.totalPaid)}
-                        </div>
-                        <div className="py-3 px-4 num font-[family-name:var(--font-outlier)] text-sm text-right font-medium">
-                          {formatINR(row.pendingAmount)}
-                        </div>
-                        <div className="py-3 px-4 text-xs font-[family-name:var(--font-display)] font-medium">
-                          <span
-                            className={
-                              row.status === "Overdue"
-                                ? "text-[var(--color-error)]"
-                                : row.status === "Paid"
-                                  ? "text-[var(--color-success)]"
-                                  : "text-[var(--color-accent)]"
-                            }
+                      <td className="py-3 px-4 text-sm">{row.course}</td>
+                      <td className="py-3 px-4 font-[family-name:var(--font-outlier)] text-sm whitespace-nowrap">
+                        {row.nextDueDate ?? "—"}
+                      </td>
+                      <td className="py-3 px-4 num font-[family-name:var(--font-outlier)] text-sm text-right">
+                        {formatINR(row.totalPaid)}
+                      </td>
+                      <td className="py-3 px-4 num font-[family-name:var(--font-outlier)] text-sm text-right font-semibold">
+                        {formatINR(row.pendingAmount)}
+                      </td>
+                      <td className="py-3 px-4">
+                        <StatusBadge
+                          label={`${row.status}${row.monthsOverdue > 0 ? ` (${row.monthsOverdue}m)` : ""}`}
+                          tone={badgeTone}
+                        />
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        {row.pendingAmount > 0 ? (
+                          <Link
+                            href={`${feeBasePath}?collect=${encodeURIComponent(row.studentId)}`}
+                            className="btn-quiet min-h-[32px] px-3 text-xs"
                           >
-                            {row.status}
-                            {row.monthsOverdue > 0 ? ` (${row.monthsOverdue}m)` : ""}
-                          </span>
-                        </div>
-                        <div className="py-3 px-4 text-right">
-                          {row.pendingAmount > 0 ? (
-                            <Link
-                              href={`${feeBasePath}?collect=${encodeURIComponent(row.studentId)}`}
-                              className="btn-quiet min-h-[32px] px-3 text-xs"
-                            >
-                              Collect
-                            </Link>
-                          ) : (
-                            <span className="text-xs text-[var(--color-muted)]">Settled</span>
-                          )}
-                        </div>
-                      </div>
+                            Collect
+                          </Link>
+                        ) : (
+                          <span className="text-xs text-[var(--color-muted)]">Settled</span>
+                        )}
+                      </td>
+                    </tr>
 
-                      {expanded && (
-                        <div className="well-surface px-8 py-4 border-t border-[var(--color-rule)]">
+                    {expanded && (
+                      <tr className="border-t border-[var(--color-rule)] bg-[var(--color-paper-2)]">
+                        <td colSpan={7} className="px-6 py-4">
                           <table className="w-full text-left border-collapse text-xs">
                             <thead>
                               <tr className="border-b border-[var(--color-rule-2)] text-[var(--color-muted)]">
@@ -339,10 +341,10 @@ export function InstallmentsWorkspace({ feeBasePath = "/dashboard/fees" }: { fee
                               ))}
                             </tbody>
                           </table>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 );
               })}
             </tbody>

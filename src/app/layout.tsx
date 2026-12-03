@@ -18,12 +18,12 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Institute Manager — Simple Operations for Coaching & Computer Institutes",
+  title: "Institute Manager — Operations Platform for Training Institutes",
   description:
-    "Multi-tenant institute management SaaS with student admissions, sequential serial fee receipts, installment tracking, attendance logs, and subscription control.",
+    "Modern multi-tenant SaaS for student admissions, sequential fee receipts, due installments, expenses, attendance, and subscriptions.",
 };
 
-const themeInitScript = `(function(){try{var k='im-theme';var m=localStorage.getItem(k);if(m==='light'||m==='dark'){document.documentElement.setAttribute('data-mode',m);}}catch(e){}})();`;
+const themeInitScript = `(function(){try{var k='im-theme';var m=localStorage.getItem(k);document.documentElement.setAttribute('data-mode',m==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-mode','dark');}})();`;
 
 export default function RootLayout({
   children,
@@ -33,6 +33,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-mode="dark"
       suppressHydrationWarning
       className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >

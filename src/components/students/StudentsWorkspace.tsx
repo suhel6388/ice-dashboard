@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Plus, Search, Printer, Pencil, Trash2, X } from "lucide-react";
+import { Plus, Search, Printer, Pencil, Trash2, X, ArrowUpDown } from "lucide-react";
 import {
   COURSE_DURATIONS,
   COURSE_NAMES,
@@ -10,7 +10,7 @@ import {
   formatDateISO,
   formatINR,
 } from "@/lib/constants";
-import { EmptyState, ErrorBanner, TableSkeleton } from "@/components/ui/DataState";
+import { EmptyState, ErrorBanner, StatusBadge, TableSkeleton } from "@/components/ui/DataState";
 import { openRegistrationPdf } from "@/components/pdf/PdfGenerators";
 
 interface StudentRow {
@@ -68,6 +68,8 @@ export function StudentsWorkspace({
 
   const [searchInput, setSearchInput] = useState(search);
   const [students, setStudents] = useState<StudentRow[]>([]);
+  const [sortKey, setSortKey] = useState<"studentId" | "sName" | "courseFee" | "dueFee">("studentId");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -268,11 +270,27 @@ export function StudentsWorkspace({
     Number(form.courseFee || 0) - Number(form.depositFee || 0)
   );
 
+  const sortedStudents = [...students].sort((a, b) => {
+    const dir = sortDir === "asc" ? 1 : -1;
+    if (sortKey === "courseFee" || sortKey === "dueFee") {
+      return (a[sortKey] - b[sortKey]) * dir;
+    }
+    return a[sortKey].localeCompare(b[sortKey]) * dir;
+  });
+
+  function toggleSort(key: "studentId" | "sName" | "courseFee" | "dueFee") {
+    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else {
+      setSortKey(key);
+      setSortDir("asc");
+    }
+  }
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b-2 border-[var(--color-ink)]">
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-[var(--color-rule)]">
         <div>
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-[var(--color-ink)]">
+          <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-ink)]">
             Student Register
           </h1>
           <p className="mt-1 text-sm text-[var(--color-muted)]">
@@ -372,12 +390,18 @@ export function StudentsWorkspace({
         <div className="sheet-surface overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b-2 border-[var(--color-rule-2)]">
+              <tr className="border-b border-[var(--color-rule-2)]">
                 <th className="py-3 px-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)]">
-                  Student ID
+                  <button type="button" onClick={() => toggleSort("studentId")} className="inline-flex items-center gap-1 hover:text-[var(--color-ink)] cursor-pointer">
+                    <span>Student ID</span>
+                    <ArrowUpDown size={13} />
+                  </button>
                 </th>
                 <th className="py-3 px-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)]">
-                  Name &amp; Father
+                  <button type="button" onClick={() => toggleSort("sName")} className="inline-flex items-center gap-1 hover:text-[var(--color-ink)] cursor-pointer">
+                    <span>Name &amp; Father</span>
+                    <ArrowUpDown size={13} />
+                  </button>
                 </th>
                 <th className="py-3 px-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)]">
                   Course
@@ -386,13 +410,19 @@ export function StudentsWorkspace({
                   Mobile
                 </th>
                 <th className="py-3 px-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)] text-right">
-                  Course Fee
+                  <button type="button" onClick={() => toggleSort("courseFee")} className="inline-flex items-center gap-1 hover:text-[var(--color-ink)] cursor-pointer">
+                    <span>Course Fee</span>
+                    <ArrowUpDown size={13} />
+                  </button>
                 </th>
                 <th className="py-3 px-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)] text-right">
                   Deposited
                 </th>
                 <th className="py-3 px-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)] text-right">
-                  Due
+                  <button type="button" onClick={() => toggleSort("dueFee")} className="inline-flex items-center gap-1 hover:text-[var(--color-ink)] cursor-pointer">
+                    <span>Due Status</span>
+                    <ArrowUpDown size={13} />
+                  </button>
                 </th>
                 <th className="py-3 px-4 font-[family-name:var(--font-body)] font-medium text-sm text-[var(--color-muted)] text-right">
                   Actions
@@ -400,7 +430,7 @@ export function StudentsWorkspace({
               </tr>
             </thead>
             <tbody>
-              {students.map((s) => (
+              {sortedStudents.map((s) => (
                 <tr key={s.studentId} className="border-t border-[var(--color-rule)] hover:bg-[var(--color-paper-2)]">
                   <td className="py-3 px-4 font-[family-name:var(--font-outlier)] text-sm font-medium">
                     {s.studentId}
@@ -423,12 +453,14 @@ export function StudentsWorkspace({
                   <td className="py-3 px-4 num font-[family-name:var(--font-outlier)] text-sm text-right">
                     {formatINR(s.depositFee)}
                   </td>
-                  <td
-                    className={`py-3 px-4 num font-[family-name:var(--font-outlier)] text-sm text-right ${
-                      s.dueFee > 0 ? "text-[var(--color-accent)] font-medium" : "text-[var(--color-success)]"
-                    }`}
-                  >
-                    {formatINR(s.dueFee)}
+                  <td className="py-3 px-4 num font-[family-name:var(--font-outlier)] text-sm text-right">
+                    <div className="inline-flex items-center gap-2">
+                      <span>{formatINR(s.dueFee)}</span>
+                      <StatusBadge
+                        label={s.dueFee <= 0 ? "Paid" : "Due"}
+                        tone={s.dueFee <= 0 ? "success" : "warning"}
+                      />
+                    </div>
                   </td>
                   <td className="py-3 px-4 text-right">
                     <div className="inline-flex items-center gap-1.5">

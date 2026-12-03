@@ -2,7 +2,7 @@
 @import "./tokens.css";
 @import "./base.css" layer(base);
 
-/* Surface Primitives */
+/* Unified SaaS Surfaces */
 .glass-panel,
 .sheet-surface {
   background: var(--color-plate-solid);
@@ -13,9 +13,9 @@
 }
 
 .glass-panel-dark {
-  background: var(--color-plate-solid);
+  background: var(--color-sidebar);
   color: var(--color-ink);
-  border: 1px solid var(--color-rule-2);
+  border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
 }
 
@@ -33,7 +33,7 @@
   border-radius: 12px;
 }
 
-/* Action Controls */
+/* Primary & Secondary Action Controls */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -88,11 +88,12 @@
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 150ms var(--ease-out);
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
 }
 
 .btn-quiet:hover {
   background: var(--color-paper-2);
+  border-color: var(--color-rule-2);
 }
 
 .btn-quiet:active {
@@ -105,17 +106,18 @@
   cursor: not-allowed;
 }
 
+/* Inputs & Selects */
 .field-input {
   width: 100%;
   min-height: 40px;
   padding: var(--space-xs) var(--space-sm);
-  border: 1px solid var(--color-rule-2);
+  border: 1px solid var(--color-rule);
   border-radius: 10px;
-  background: var(--color-plate-solid);
+  background: var(--color-paper-2);
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: var(--text-sm);
-  transition: border-color 150ms var(--ease-out);
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
 }
 
 .field-input::placeholder {
@@ -123,7 +125,7 @@
 }
 
 .field-input:hover {
-  border-color: var(--color-ink-2);
+  border-color: var(--color-rule-2);
 }
 
 .field-input:focus-visible {

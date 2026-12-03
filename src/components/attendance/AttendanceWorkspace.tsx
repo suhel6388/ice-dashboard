@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { LogIn, LogOut, Download, Search, Trash2 } from "lucide-react";
 import * as XLSX from "xlsx";
 import { ATTENDANCE_BATCHES, COURSE_NAMES, formatDuration } from "@/lib/constants";
-import { EmptyState, ErrorBanner, TableSkeleton } from "@/components/ui/DataState";
+import { EmptyState, ErrorBanner, StatusBadge, TableSkeleton } from "@/components/ui/DataState";
 
 interface AttendanceRecord {
   id: number;
@@ -235,9 +235,9 @@ export function AttendanceWorkspace({ canAdminEdit = false }: { canAdminEdit?: b
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b-2 border-[var(--color-ink)]">
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-[var(--color-rule)]">
         <div>
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-[var(--color-ink)]">
+          <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-ink)]">
             Attendance Check-In &amp; Check-Out
           </h1>
           <p className="mt-1 text-sm text-[var(--color-muted)]">
@@ -252,28 +252,28 @@ export function AttendanceWorkspace({ canAdminEdit = false }: { canAdminEdit?: b
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 border-t-2 border-[var(--color-ink)] sheet-surface">
-        <div className="p-4 border-b lg:border-b-0 lg:border-r border-[var(--color-rule)]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Present on {date}</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num">
             {summary.presentToday} / {summary.totalStudents}
           </div>
         </div>
-        <div className="p-4 border-b lg:border-b-0 lg:border-r border-[var(--color-rule)]">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Currently Checked In</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num text-[var(--color-accent)]">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num text-[var(--color-accent)]">
             {summary.currentlyCheckedIn}
           </div>
         </div>
-        <div className="p-4 border-r border-[var(--color-rule)]">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Checked Out</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num text-[var(--color-success)]">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num text-[var(--color-success)]">
             {summary.checkedOutCount}
           </div>
         </div>
-        <div className="p-4">
+        <div className="sheet-surface p-4">
           <div className="text-xs text-[var(--color-muted)]">Average Session</div>
-          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-medium num">
+          <div className="mt-1 font-[family-name:var(--font-outlier)] text-2xl font-bold num">
             {formatDuration(summary.avgDurationMinutes)}
           </div>
         </div>
@@ -516,16 +516,19 @@ export function AttendanceWorkspace({ canAdminEdit = false }: { canAdminEdit?: b
                     <div>{r.student.course}</div>
                     <div className="text-xs text-[var(--color-muted)]">{r.batch ?? "General"}</div>
                   </td>
-                  <td className="py-3 px-4 text-xs font-[family-name:var(--font-display)] font-medium">
-                    <span
-                      className={
-                        r.status === "LATE"
-                          ? "text-[var(--color-warning)]"
-                          : "text-[var(--color-success)]"
+                  <td className="py-3 px-4">
+                    <StatusBadge
+                      label={r.status}
+                      tone={
+                        r.status === "PRESENT"
+                          ? "success"
+                          : r.status === "LATE"
+                            ? "warning"
+                            : r.status === "ABSENT"
+                              ? "danger"
+                              : "neutral"
                       }
-                    >
-                      {r.status}
-                    </span>
+                    />
                   </td>
                   <td className="py-3 px-4 num font-[family-name:var(--font-outlier)] text-sm text-right">
                     {formatClockTime(r.checkInAt)}
