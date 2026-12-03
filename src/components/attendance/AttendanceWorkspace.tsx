@@ -457,7 +457,7 @@ export function AttendanceWorkspace({ canAdminEdit = false }: { canAdminEdit?: b
           <div className="relative">
             <Search
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] pointer-events-none"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-muted)] pointer-events-none"
             />
             <input
               id="reg-search"
@@ -465,7 +465,7 @@ export function AttendanceWorkspace({ canAdminEdit = false }: { canAdminEdit?: b
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="ID or name"
-              className="field-input pl-9"
+              className="field-input pl-11"
             />
           </div>
         </div>
