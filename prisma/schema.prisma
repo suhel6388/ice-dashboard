@@ -14,24 +14,123 @@ enum AttendanceStatus {
   ABSENT
 }
 
+enum PlanCode {
+  MONTHLY_1
+  QUARTERLY_3
+  HALF_YEARLY_6
+  ANNUAL_12
+  CUSTOM
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  EXPIRED
+  SUSPENDED
+}
+
+enum SalesLeadStatus {
+  NEW
+  CONTACTED
+  CONVERTED
+  CLOSED
+}
+
 // -----------------------------------------------------------------------------
-// Better Auth Core Models
+// SaaS Multi-Tenant Core Models (Institute Manager)
+// -----------------------------------------------------------------------------
+
+model Institute {
+  id            String   @id @default(cuid())
+  name          String   @db.VarChar(120)
+  slug          String   @unique @db.VarChar(80)
+  email         String?  @db.VarChar(120)
+  phone         String   @db.VarChar(25)
+  address       String   @db.VarChar(240)
+  studentPrefix String   @default("ICE") @map("student_prefix") @db.VarChar(10)
+  receiptPrefix String   @default("REC") @map("receipt_prefix") @db.VarChar(10)
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  users         User[]
+  subscriptions Subscription[]
+  students      RegisterStudent[]
+  fees          AddFee[]
+  installments  Installment[]
+  expenses      AddExpense[]
+  attendances   StudentAttendance[]
+  salesLeads    ContactSalesLead[]
+
+  @@map("institutes")
+}
+
+model Subscription {
+  id           String             @id @default(cuid())
+  instituteId  String             @map("institute_id")
+  planCode     PlanCode           @map("plan_code")
+  status       SubscriptionStatus @default(ACTIVE)
+  startsAt     DateTime           @map("starts_at") @db.Timestamptz(6)
+  endsAt       DateTime           @map("ends_at") @db.Timestamptz(6)
+  priceInr     Int                @default(0) @map("price_inr")
+  maxStudents  Int?               @map("max_students")
+  maxStaff     Int?               @map("max_staff")
+  notes        String?            @db.VarChar(240)
+  upgradedById String?            @map("upgraded_by_id")
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institute    Institute          @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  upgradedBy   User?              @relation("SubscriptionUpgradedBy", fields: [upgradedById], references: [id], onDelete: SetNull)
+
+  @@index([instituteId, status])
+  @@index([endsAt])
+  @@map("subscriptions")
+}
+
+model ContactSalesLead {
+  id               String          @id @default(cuid())
+  instituteName    String          @map("institute_name") @db.VarChar(120)
+  contactName      String          @map("contact_name") @db.VarChar(80)
+  email            String          @db.VarChar(120)
+  phone            String          @db.VarChar(25)
+  expectedStudents Int?            @map("expected_students")
+  branchesCount    Int?            @default(1) @map("branches_count")
+  message          String          @db.VarChar(500)
+  status           SalesLeadStatus @default(NEW)
+  instituteId      String?         @map("institute_id")
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institute        Institute?      @relation(fields: [instituteId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@map("contact_sales_leads")
+}
+
+// -----------------------------------------------------------------------------
+// Better Auth Core Models (with role & instituteId)
 // -----------------------------------------------------------------------------
 
 model User {
-  id            String              @id
-  name          String
-  email         String              @unique
-  emailVerified Boolean             @default(false) @map("email_verified")
-  image         String?
-  role          String              @default("user")
-  createdAt     DateTime            @default(now()) @map("created_at")
-  updatedAt     DateTime            @updatedAt @map("updated_at")
+  id                   String              @id
+  name                 String
+  email                String              @unique
+  emailVerified        Boolean             @default(false) @map("email_verified")
+  image                String?
+  role                 String              @default("STAFF")
+  instituteId          String?             @map("institute_id")
+  createdAt            DateTime            @default(now()) @map("created_at")
+  updatedAt            DateTime            @updatedAt @map("updated_at")
 
-  sessions      Session[]
-  accounts      Account[]
-  attendances   StudentAttendance[]
+  institute            Institute?          @relation(fields: [instituteId], references: [id], onDelete: SetNull)
+  sessions             Session[]
+  accounts             Account[]
+  attendances          StudentAttendance[]
+  upgradedSubscriptions Subscription[]     @relation("SubscriptionUpgradedBy")
 
+  @@index([instituteId])
+  @@index([role])
   @@map("user")
 }
 
@@ -85,11 +184,13 @@ model Verification {
 }
 
 // -----------------------------------------------------------------------------
-// ICE Computer Institute Domain Models
+// Tenant-Scoped Institute Domain Models
 // -----------------------------------------------------------------------------
 
 model RegisterStudent {
-  studentId       String   @id @map("student_id")
+  id              String   @id @default(cuid())
+  instituteId     String   @map("institute_id")
+  studentId       String   @map("student_id")
   srNo            BigInt   @default(autoincrement()) @map("sr_no")
   addDate         DateTime @default(now()) @map("add_date") @db.Timestamptz(6)
   sName           String   @map("s_name") @db.VarChar(80)
@@ -107,38 +208,44 @@ model RegisterStudent {
   courseDuration  String?  @map("course_duration") @db.VarChar(40)
   noOfInstallment BigInt?  @map("no_of_installment")
 
+  institute       Institute           @relation(fields: [instituteId], references: [id], onDelete: Cascade)
   fees            AddFee[]
   installments    Installment[]
   attendances     StudentAttendance[]
 
-  @@index([admissionDate])
-  @@index([course])
+  @@unique([instituteId, studentId])
+  @@index([instituteId, admissionDate])
+  @@index([instituteId, course])
   @@map("register_students")
 }
 
 model AddFee {
   id          BigInt   @id @default(autoincrement())
+  instituteId String   @map("institute_id")
   entryDate   DateTime @default(now()) @map("entry_date") @db.Timestamptz(6)
   studentId   String   @map("student_id")
   sName       String   @map("s_name") @db.VarChar(80)
   course      String   @db.VarChar(40)
   date        DateTime @db.Date
-  receiptNo   BigInt   @unique @map("receipt_no")
+  receiptNo   BigInt   @map("receipt_no")
   feeAmt      Float    @map("fee_amt")
   mob         String   @db.VarChar(15)
   submitBy    String?  @map("submit_by") @db.VarChar(60)
   paymentMode String?  @map("payment_mode") @db.VarChar(40)
   fName       String?  @map("f_name") @db.VarChar(80)
 
-  student     RegisterStudent @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
+  institute   Institute       @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  student     RegisterStudent @relation(fields: [instituteId, studentId], references: [instituteId, studentId], onDelete: Cascade)
 
-  @@index([studentId])
-  @@index([date])
+  @@unique([instituteId, receiptNo])
+  @@index([instituteId, studentId])
+  @@index([instituteId, date])
   @@map("add_fee")
 }
 
 model Installment {
   srNo          BigInt    @id @default(autoincrement()) @map("sr_no")
+  instituteId   String    @map("institute_id")
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   installmentNo BigInt?   @map("installment_no")
   dueDate       DateTime? @map("due_date") @db.Date
@@ -148,15 +255,17 @@ model Installment {
   studentId     String    @map("student_id")
   sName         String?   @map("s_name") @db.VarChar(80)
 
-  student       RegisterStudent @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
+  institute     Institute       @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  student       RegisterStudent @relation(fields: [instituteId, studentId], references: [instituteId, studentId], onDelete: Cascade)
 
-  @@index([studentId, installmentNo])
-  @@index([dueDate])
+  @@index([instituteId, studentId, installmentNo])
+  @@index([instituteId, dueDate])
   @@map("installments")
 }
 
 model AddExpense {
   id          BigInt   @id @default(autoincrement())
+  instituteId String   @map("institute_id")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   title       String   @db.VarChar(80)
   category    String   @db.VarChar(60)
@@ -165,13 +274,16 @@ model AddExpense {
   paymentMode String   @map("paymentMode") @db.VarChar(30)
   description String   @db.VarChar(200)
 
-  @@index([date])
-  @@index([category])
+  institute   Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+
+  @@index([instituteId, date])
+  @@index([instituteId, category])
   @@map("add_expenses")
 }
 
 model StudentAttendance {
   id              BigInt           @id @default(autoincrement())
+  instituteId     String           @map("institute_id")
   studentId       String           @map("student_id")
   attendanceDate  DateTime         @map("attendance_date") @db.Date
   checkInAt       DateTime         @map("check_in_at") @db.Timestamptz(6)
@@ -184,10 +296,11 @@ model StudentAttendance {
   createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  student         RegisterStudent  @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
+  institute       Institute        @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  student         RegisterStudent  @relation(fields: [instituteId, studentId], references: [instituteId, studentId], onDelete: Cascade)
   markedBy        User?            @relation(fields: [markedById], references: [id], onDelete: SetNull)
 
-  @@index([attendanceDate, studentId])
-  @@index([studentId, checkOutAt])
+  @@index([instituteId, attendanceDate, studentId])
+  @@index([instituteId, studentId, checkOutAt])
   @@map("student_attendance")
 }
