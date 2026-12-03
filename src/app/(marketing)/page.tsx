@@ -119,10 +119,10 @@ export default function LandingPage() {
 
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 ml-auto lg:ml-0">
             <ThemeToggle />
-            <Link href="/login" className="hidden sm:inline-flex btn-quiet min-h-[38px] px-4 text-xs">
+            <Link href="/login" className="hidden md:inline-flex btn-quiet min-h-[38px] px-3.5 xl:px-4 text-xs">
               Log In
             </Link>
-            <a href="#pricing" className="hidden sm:inline-flex btn-primary min-h-[38px] px-4 text-xs sm:text-sm">
+            <a href="#pricing" className="hidden sm:inline-flex btn-primary min-h-[38px] px-3.5 xl:px-4 text-xs sm:text-sm">
               <span>View Plans</span>
               <ArrowRight size={15} />
             </a>
