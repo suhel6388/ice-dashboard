@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  ArrowUpRight,
+  ArrowRight,
   BarChart3,
   BookOpen,
   CalendarClock,
@@ -23,10 +23,9 @@ import {
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { SubscriptionPricing } from "@/components/landing/SubscriptionPricing";
 import { ContactInquiryForm } from "@/components/landing/ContactInquiryForm";
+import { HeroLaptopStage } from "@/components/landing/HeroLaptopStage";
 import {
   AnimatedSectionBand,
-  HeroTextReveal,
-  HeroVisualFloat,
   InteractiveFeatureCard,
 } from "@/components/landing/LandingMotion";
 import "./landing.css";
@@ -104,11 +103,11 @@ const ARCHITECTURE_STATS = [
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]">
-      {/* 1. Sticky SaaS Header (Target Layout + Dashboard Indigo Dark Theme) */}
+      {/* 1. Sticky Obsidian Header with Frosted Pill Nav (Matches Screenshot) */}
       <header className="im-header">
         <div className="container flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 no-underline shrink-0">
-            <span className="w-9 h-9 rounded-[10px] bg-[var(--color-accent)] text-[var(--color-accent-ink)] flex items-center justify-center font-bold text-xs">
+            <span className="w-9 h-9 rounded-[11px] bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] text-white flex items-center justify-center font-bold text-xs shadow-[0_4px_16px_rgba(124,92,252,0.45)]">
               IM
             </span>
             <span className="font-[family-name:var(--font-display)] font-bold text-base text-[var(--color-ink)]">
@@ -116,8 +115,8 @@ export default function LandingPage() {
             </span>
           </Link>
 
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
-            <a href="#home" className="im-nav-link">
+          <nav aria-label="Primary" className="hidden lg:flex im-pill-nav">
+            <a href="#home" className="im-nav-link im-nav-link--active">
               Home
             </a>
             <a href="#features" className="im-nav-link">
@@ -141,115 +140,19 @@ export default function LandingPage() {
             </Link>
             <a href="#pricing" className="btn-primary min-h-[38px] px-4 text-xs sm:text-sm">
               <span>View Plans</span>
-              <ArrowUpRight size={15} />
+              <ArrowRight size={15} />
             </a>
           </div>
         </div>
       </header>
 
       <main>
-        {/* 2. Hero Section: Left Copy & Dual CTAs + Right Layered Visual & Live Dashboard Preview */}
+        {/* 2. Reference Hero Section (Obsidian-Violet + Tilted Laptop Mockup + Floating Badges) */}
         <section id="home" className="im-hero-section">
-          <div className="container grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <HeroTextReveal className="lg:col-span-5 space-y-5">
-              <h1
-                className="font-[family-name:var(--font-display)] font-bold text-[var(--color-ink)]"
-                style={{ fontSize: "var(--text-display)" }}
-              >
-                Smart Institute Management Software
-              </h1>
-              <p className="text-[var(--text-lead)] text-[var(--color-ink-2)] max-w-[52ch] leading-relaxed">
-                Manage admissions, sequential fee receipts, dues, and attendance in one place.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <a href="#pricing" className="btn-primary min-h-[46px] px-6">
-                  <span>Explore Plans</span>
-                  <ArrowUpRight size={16} />
-                </a>
-                <Link href="/login" className="btn-quiet min-h-[46px] px-5">
-                  <span>Open Portal</span>
-                </Link>
-              </div>
-            </HeroTextReveal>
-
-            {/* Right Composite Visual: Hero Art + Layered App Preview matching target site */}
-            <HeroVisualFloat className="lg:col-span-7">
-              <div className="im-hero-backdrop">
-                <Image
-                  src="/images/hero-saas.jpg"
-                  alt="Institute Manager 3D workspace scene with live analytics widgets"
-                  width={1024}
-                  height={768}
-                  priority
-                  className="w-full max-h-[300px] object-cover object-center"
-                />
-              </div>
-
-              <div className="im-preview-shell">
-                <div className="grid grid-cols-1 sm:grid-cols-12">
-                  {/* Mini Preview Sidebar */}
-                  <div className="hidden sm:flex sm:col-span-3 flex-col justify-between border-r border-[var(--color-rule)] p-3 bg-[var(--color-sidebar)]">
-                    <div className="space-y-1.5 text-[11px]">
-                      <div className="font-bold text-[var(--color-ink)] pb-2 border-b border-[var(--color-rule)]">
-                        Workspace
-                      </div>
-                      <div className="px-2 py-1.5 rounded-[7px] bg-[var(--color-accent)] text-[var(--color-accent-ink)] font-semibold">
-                        Dashboard
-                      </div>
-                      <div className="px-2 py-1 text-[var(--color-muted)]">Students</div>
-                      <div className="px-2 py-1 text-[var(--color-muted)]">Fee Ledger</div>
-                      <div className="px-2 py-1 text-[var(--color-muted)]">Installments</div>
-                      <div className="px-2 py-1 text-[var(--color-muted)]">Attendance</div>
-                      <div className="px-2 py-1 text-[var(--color-muted)]">Reports</div>
-                    </div>
-                    <div className="pt-3 border-t border-[var(--color-rule)] text-[10px] text-[var(--color-muted)]">
-                      Tenant Isolated
-                    </div>
-                  </div>
-
-                  {/* Mini Preview Main Area */}
-                  <div className="sm:col-span-9 p-4 space-y-3 bg-[var(--color-paper)]">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-[var(--color-ink)]">Live Desk Summary</span>
-                      <span className="px-2 py-0.5 rounded-[5px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-[family-name:var(--font-outlier)] text-[10px] font-semibold">
-                        REC-0001
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2.5 text-left">
-                      <div className="p-2.5 rounded-[9px] bg-[var(--color-plate-solid)] border border-[var(--color-rule)]">
-                        <div className="text-[10px] text-[var(--color-muted)]">Students</div>
-                        <div className="text-sm font-bold num text-[var(--color-ink)] mt-0.5">Active</div>
-                      </div>
-                      <div className="p-2.5 rounded-[9px] bg-[var(--color-plate-solid)] border border-[var(--color-rule)]">
-                        <div className="text-[10px] text-[var(--color-muted)]">Receipts</div>
-                        <div className="text-sm font-bold num text-[var(--color-success)] mt-0.5">Serial FIFO</div>
-                      </div>
-                      <div className="p-2.5 rounded-[9px] bg-[var(--color-plate-solid)] border border-[var(--color-rule)]">
-                        <div className="text-[10px] text-[var(--color-muted)]">Attendance</div>
-                        <div className="text-sm font-bold num text-[var(--color-accent)] mt-0.5">Check-In/Out</div>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2.5 text-[11px]">
-                      <div className="p-2.5 rounded-[9px] bg-[var(--color-plate-solid)] border border-[var(--color-rule)] flex items-center justify-between">
-                        <span className="text-[var(--color-muted)]">Admission PDF</span>
-                        <span className="text-[var(--color-ink)] font-semibold">A4 Form</span>
-                      </div>
-                      <div className="p-2.5 rounded-[9px] bg-[var(--color-plate-solid)] border border-[var(--color-rule)] flex items-center justify-between">
-                        <span className="text-[var(--color-muted)]">Fee Receipt</span>
-                        <span className="text-[var(--color-ink)] font-semibold">A5 Serial</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </HeroVisualFloat>
-          </div>
+          <HeroLaptopStage />
         </section>
 
-        {/* 3. Full-Bleed Split Feature Showcase (Target Section #features) */}
+        {/* 3. Full-Bleed Split Feature Showcase */}
         <section id="features" className="im-band">
           <div className="container grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <AnimatedSectionBand className="lg:col-span-5 space-y-5">
@@ -257,15 +160,16 @@ export default function LandingPage() {
                 className="font-[family-name:var(--font-display)] font-bold text-[var(--color-ink)]"
                 style={{ fontSize: "var(--text-section)" }}
               >
-                Six daily workflows to run your institute cleanly
+                Six daily workflows to run your institute{" "}
+                <span className="text-[var(--color-accent-bright)]">cleanly</span>
               </h2>
               <p className="text-sm sm:text-base text-[var(--color-muted)] max-w-[44ch] leading-relaxed">
-                Replace scattered registers and spreadsheet ledgers with one structured SaaS portal built for speed at the front desk.
+                Replace scattered paper registers and disconnected spreadsheets with one structured workspace built for speed at the front desk.
               </p>
               <div className="im-hero-backdrop">
                 <Image
                   src="/images/hero-saas.jpg"
-                  alt="Institute Manager operations preview"
+                  alt="Institute Manager analytics preview"
                   width={640}
                   height={480}
                   className="w-full h-auto object-cover"
@@ -284,7 +188,7 @@ export default function LandingPage() {
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center gap-2.5">
-                        <span className="w-9 h-9 rounded-[9px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center shrink-0">
+                        <span className="w-9 h-9 rounded-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent-bright)] flex items-center justify-center shrink-0">
                           <Icon size={17} />
                         </span>
                         <h3 className="text-sm font-bold text-[var(--color-ink)]">{card.title}</h3>
@@ -298,7 +202,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 4. Subscription Plans Section + 4-Column Guarantee Strip (Target #pricing) */}
+        {/* 4. Subscription Plans Section + Guarantee Strip */}
         <section id="pricing" className="im-band">
           <div className="container space-y-8">
             <AnimatedSectionBand className="max-w-2xl mx-auto text-center space-y-2">
@@ -306,7 +210,8 @@ export default function LandingPage() {
                 className="font-[family-name:var(--font-display)] font-bold text-[var(--color-ink)]"
                 style={{ fontSize: "var(--text-section)" }}
               >
-                Choose the Right Institute Management Plan
+                Choose the Right Institute{" "}
+                <span className="text-[var(--color-accent-bright)]">Management Plan</span>
               </h2>
               <p className="text-sm text-[var(--color-muted)]">
                 Pick a 1, 3, 6, or 12 month plan in INR, or request a custom enterprise quote.
@@ -320,7 +225,7 @@ export default function LandingPage() {
                 const Icon = g.icon;
                 return (
                   <div key={g.title} className="im-guarantee-item">
-                    <span className="w-9 h-9 rounded-[9px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center shrink-0">
+                    <span className="w-9 h-9 rounded-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent-bright)] flex items-center justify-center shrink-0">
                       <Icon size={17} />
                     </span>
                     <div>
@@ -334,7 +239,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 5. About Us Split Section + 2x2 Pillars + 4-Column Stat Bar (Target #about) */}
+        {/* 5. About Us Split Section */}
         <section id="about" className="im-band">
           <div className="container space-y-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -343,7 +248,8 @@ export default function LandingPage() {
                   className="font-[family-name:var(--font-display)] font-bold text-[var(--color-ink)]"
                   style={{ fontSize: "var(--text-section)" }}
                 >
-                  We help institutes spend less time on admin and more on students
+                  Built so teams spend less time on admin and{" "}
+                  <span className="text-[var(--color-accent-bright)]">more on students</span>
                 </h2>
                 <p className="text-sm text-[var(--color-muted)] leading-relaxed">
                   Training centres used to juggle paper admission forms, manual receipt books, and separate spreadsheets for overdue installments and lab attendance.
@@ -374,7 +280,7 @@ export default function LandingPage() {
                     >
                       <div className="space-y-2.5">
                         <div className="flex items-center gap-2.5">
-                          <span className="w-9 h-9 rounded-[9px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center shrink-0">
+                          <span className="w-9 h-9 rounded-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent-bright)] flex items-center justify-center shrink-0">
                             <Icon size={17} />
                           </span>
                           <h3 className="text-sm font-bold text-[var(--color-ink)]">{pillar.title}</h3>
@@ -392,7 +298,7 @@ export default function LandingPage() {
             <div className="im-stat-bar">
               {ARCHITECTURE_STATS.map((stat) => (
                 <div key={stat.label} className="im-stat-cell">
-                  <div className="text-xl sm:text-2xl font-bold text-[var(--color-accent)] num">
+                  <div className="text-xl sm:text-2xl font-bold text-[var(--color-accent-bright)] num">
                     {stat.value}
                   </div>
                   <div className="mt-1 text-xs text-[var(--color-muted)]">{stat.label}</div>
@@ -402,7 +308,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 6. Contact Us 2-Column Section (Target #contact) */}
+        {/* 6. Contact Us 2-Column Section */}
         <section id="contact" className="im-band">
           <div className="container space-y-8">
             <AnimatedSectionBand className="max-w-xl mx-auto text-center space-y-2">
@@ -410,7 +316,8 @@ export default function LandingPage() {
                 className="font-[family-name:var(--font-display)] font-bold text-[var(--color-ink)]"
                 style={{ fontSize: "var(--text-section)" }}
               >
-                Let&apos;s get your institute running smoothly
+                Let&apos;s get your institute{" "}
+                <span className="text-[var(--color-accent-bright)]">running smoothly</span>
               </h2>
               <p className="text-sm text-[var(--color-muted)]">
                 Message us directly or submit the inquiry form and our team will respond promptly.
@@ -437,7 +344,7 @@ export default function LandingPage() {
                 </a>
 
                 <a href="tel:+916388939189" className="im-contact-card">
-                  <span className="w-10 h-10 rounded-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center shrink-0">
+                  <span className="w-10 h-10 rounded-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent-bright)] flex items-center justify-center shrink-0">
                     <Phone size={18} />
                   </span>
                   <div>
@@ -464,7 +371,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 7. Bottom CTA Banner (Target #reward style) */}
+        {/* 7. Bottom CTA Banner */}
         <section className="im-band border-b-0">
           <div className="container">
             <div className="im-cta-banner">
@@ -472,14 +379,14 @@ export default function LandingPage() {
                 <h2 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)]">
                   Ready to upgrade your institute operations?
                 </h2>
-                <p className="text-sm text-[var(--color-accent)]">
+                <p className="text-sm text-[var(--color-accent-bright)]">
                   Pick a subscription plan or sign in to manage students, receipts, and reports today.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <a href="#pricing" className="btn-primary min-h-[44px] px-6">
                   <span>View Pricing Plans</span>
-                  <ArrowUpRight size={16} />
+                  <ArrowRight size={16} />
                 </a>
                 <Link href="/login" className="btn-quiet min-h-[44px] px-5">
                   <span>Portal Login</span>
@@ -490,13 +397,13 @@ export default function LandingPage() {
         </section>
       </main>
 
-      {/* 8. Multi-Column SaaS Footer with Social Links (Target Layout + Dashboard Dark Theme) */}
+      {/* 8. Multi-Column SaaS Footer with Social Links */}
       <footer className="im-footer">
         <div className="container space-y-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-4 space-y-3">
               <Link href="/" className="inline-flex items-center gap-2.5 no-underline">
-                <span className="w-8 h-8 rounded-[9px] bg-[var(--color-accent)] text-[var(--color-accent-ink)] flex items-center justify-center font-bold text-xs">
+                <span className="w-8 h-8 rounded-[9px] bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] text-white flex items-center justify-center font-bold text-xs">
                   IM
                 </span>
                 <span className="font-[family-name:var(--font-display)] font-bold text-base text-[var(--color-ink)]">
@@ -511,13 +418,13 @@ export default function LandingPage() {
             <div className="lg:col-span-2 space-y-2.5">
               <div className="text-xs font-semibold text-[var(--color-ink)]">Product</div>
               <nav aria-label="Product links" className="flex flex-col gap-2 text-xs">
-                <a href="#features" className="text-[var(--color-muted)] hover:text-[var(--color-accent)] no-underline">
+                <a href="#features" className="text-[var(--color-muted)] hover:text-[var(--color-accent-bright)] no-underline">
                   Features
                 </a>
-                <a href="#pricing" className="text-[var(--color-muted)] hover:text-[var(--color-accent)] no-underline">
+                <a href="#pricing" className="text-[var(--color-muted)] hover:text-[var(--color-accent-bright)] no-underline">
                   Pricing
                 </a>
-                <Link href="/login" className="text-[var(--color-muted)] hover:text-[var(--color-accent)] no-underline">
+                <Link href="/login" className="text-[var(--color-muted)] hover:text-[var(--color-accent-bright)] no-underline">
                   Portal Login
                 </Link>
               </nav>
@@ -526,13 +433,13 @@ export default function LandingPage() {
             <div className="lg:col-span-2 space-y-2.5">
               <div className="text-xs font-semibold text-[var(--color-ink)]">Company</div>
               <nav aria-label="Company links" className="flex flex-col gap-2 text-xs">
-                <a href="#about" className="text-[var(--color-muted)] hover:text-[var(--color-accent)] no-underline">
+                <a href="#about" className="text-[var(--color-muted)] hover:text-[var(--color-accent-bright)] no-underline">
                   About Us
                 </a>
-                <a href="#contact" className="text-[var(--color-muted)] hover:text-[var(--color-accent)] no-underline">
+                <a href="#contact" className="text-[var(--color-muted)] hover:text-[var(--color-accent-bright)] no-underline">
                   Contact Sales
                 </a>
-                <a href="#home" className="text-[var(--color-muted)] hover:text-[var(--color-accent)] no-underline">
+                <a href="#home" className="text-[var(--color-muted)] hover:text-[var(--color-accent-bright)] no-underline">
                   Overview
                 </a>
               </nav>
@@ -541,10 +448,10 @@ export default function LandingPage() {
             <div className="lg:col-span-2 space-y-2.5">
               <div className="text-xs font-semibold text-[var(--color-ink)]">Support</div>
               <nav aria-label="Support links" className="flex flex-col gap-2 text-xs">
-                <a href="tel:+916388939189" className="text-[var(--color-muted)] hover:text-[var(--color-accent)] no-underline">
+                <a href="tel:+916388939189" className="text-[var(--color-muted)] hover:text-[var(--color-accent-bright)] no-underline">
                   +91 63889 39189
                 </a>
-                <a href="mailto:suhelali72786@gmail.com" className="text-[var(--color-muted)] hover:text-[var(--color-accent)] no-underline">
+                <a href="mailto:suhelali72786@gmail.com" className="text-[var(--color-muted)] hover:text-[var(--color-accent-bright)] no-underline">
                   Email Support
                 </a>
               </nav>

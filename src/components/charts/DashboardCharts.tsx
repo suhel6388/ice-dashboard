@@ -17,12 +17,12 @@ import {
 } from "recharts";
 
 const CHART_PALETTE = [
-  "#6366F1",
+  "#7C5CFC",
   "#22C55E",
   "#F59E0B",
+  "#6366F1",
+  "#A78BFA",
   "#38BDF8",
-  "#A855F7",
-  "#EC4899",
 ];
 
 const STATUS_COLORS: Record<string, string> = {
@@ -81,7 +81,7 @@ export function MonthlyFeeBarChart({
           <Bar
             dataKey="amount"
             name="Fee Collection"
-            fill="#6366F1"
+            fill="#7C5CFC"
             radius={[6, 6, 0, 0]}
             barSize={26}
           />
@@ -163,9 +163,9 @@ export function EnrollmentTrendLineChart({
             type="monotone"
             dataKey="admissions"
             name="Admissions"
-            stroke="#6366F1"
+            stroke="#7C5CFC"
             strokeWidth={2.5}
-            dot={{ r: 4, fill: "#6366F1", strokeWidth: 0 }}
+            dot={{ r: 4, fill: "#A78BFA", strokeWidth: 0 }}
             activeDot={{ r: 6 }}
           />
         </LineChart>
