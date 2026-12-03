@@ -1,16 +1,19 @@
 import { NextRequest } from "next/server";
-import { handleRouteError, jsonOk, requireApiAuth } from "@/lib/api-helpers";
+import { handleRouteError, jsonError, jsonOk, requireApiAuth } from "@/lib/api-helpers";
 import { checkOutSchema } from "@/lib/validators/domain";
 import { checkOutStudent } from "@/services/attendance.service";
 
 export async function POST(request: NextRequest) {
-  const { errorResponse } = await requireApiAuth(["admin", "user"]);
+  const { instituteId, errorResponse } = await requireApiAuth(["INSTITUTE_ADMIN", "STAFF"], {
+    requireActiveSubscription: true,
+  });
   if (errorResponse) return errorResponse;
+  if (!instituteId) return jsonError("Institute context required.", 403);
 
   try {
     const body = await request.json();
     const parsed = checkOutSchema.parse(body);
-    const record = await checkOutStudent(parsed);
+    const record = await checkOutStudent(instituteId, parsed);
     return jsonOk({ record });
   } catch (err) {
     return handleRouteError(err);

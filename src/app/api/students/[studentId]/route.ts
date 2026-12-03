@@ -10,12 +10,13 @@ import {
 type RouteContext = { params: Promise<{ studentId: string }> };
 
 export async function GET(_request: NextRequest, context: RouteContext) {
-  const { errorResponse } = await requireApiAuth(["admin", "user"]);
+  const { instituteId, errorResponse } = await requireApiAuth(["INSTITUTE_ADMIN", "STAFF"]);
   if (errorResponse) return errorResponse;
+  if (!instituteId) return jsonError("Institute context required.", 403);
 
   try {
     const { studentId } = await context.params;
-    const student = await getStudentById(studentId);
+    const student = await getStudentById(instituteId, studentId);
     if (!student) {
       return jsonError("Student not found.", 404);
     }
@@ -26,14 +27,17 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 }
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
-  const { errorResponse } = await requireApiAuth(["admin", "user"]);
+  const { instituteId, errorResponse } = await requireApiAuth(["INSTITUTE_ADMIN"], {
+    requireActiveSubscription: true,
+  });
   if (errorResponse) return errorResponse;
+  if (!instituteId) return jsonError("Institute context required.", 403);
 
   try {
     const { studentId } = await context.params;
     const body = await request.json();
     const parsed = updateStudentSchema.parse(body);
-    const student = await updateStudent(studentId, parsed);
+    const student = await updateStudent(instituteId, studentId, parsed);
     return jsonOk({ student });
   } catch (err) {
     return handleRouteError(err);
@@ -41,12 +45,15 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 }
 
 export async function DELETE(_request: NextRequest, context: RouteContext) {
-  const { errorResponse } = await requireApiAuth(["admin"]);
+  const { instituteId, errorResponse } = await requireApiAuth(["INSTITUTE_ADMIN"], {
+    requireActiveSubscription: true,
+  });
   if (errorResponse) return errorResponse;
+  if (!instituteId) return jsonError("Institute context required.", 403);
 
   try {
     const { studentId } = await context.params;
-    const result = await deleteStudent(studentId);
+    const result = await deleteStudent(instituteId, studentId);
     return jsonOk(result);
   } catch (err) {
     return handleRouteError(err);

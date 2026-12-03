@@ -1,15 +1,16 @@
 import { NextRequest } from "next/server";
-import { handleRouteError, jsonOk, requireApiAuth } from "@/lib/api-helpers";
+import { handleRouteError, jsonError, jsonOk, requireApiAuth } from "@/lib/api-helpers";
 import { createExpenseSchema } from "@/lib/validators/domain";
 import { createExpense, listExpenses } from "@/services/expense.service";
 
 export async function GET(request: NextRequest) {
-  const { errorResponse } = await requireApiAuth(["admin", "user"]);
+  const { instituteId, errorResponse } = await requireApiAuth(["INSTITUTE_ADMIN", "STAFF"]);
   if (errorResponse) return errorResponse;
+  if (!instituteId) return jsonError("Institute context required.", 403);
 
   try {
     const sp = request.nextUrl.searchParams;
-    const data = await listExpenses({
+    const data = await listExpenses(instituteId, {
       month: sp.get("month") ?? "all",
       category: sp.get("category") ?? "all",
       search: sp.get("search") ?? undefined,
@@ -23,13 +24,16 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const { errorResponse } = await requireApiAuth(["admin", "user"]);
+  const { instituteId, errorResponse } = await requireApiAuth(["INSTITUTE_ADMIN", "STAFF"], {
+    requireActiveSubscription: true,
+  });
   if (errorResponse) return errorResponse;
+  if (!instituteId) return jsonError("Institute context required.", 403);
 
   try {
     const body = await request.json();
     const parsed = createExpenseSchema.parse(body);
-    const expense = await createExpense(parsed);
+    const expense = await createExpense(instituteId, parsed);
     return jsonOk({ expense }, 201);
   } catch (err) {
     return handleRouteError(err);

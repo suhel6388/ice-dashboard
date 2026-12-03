@@ -1,10 +1,11 @@
 import { NextRequest } from "next/server";
-import { handleRouteError, jsonOk, requireApiAuth } from "@/lib/api-helpers";
+import { handleRouteError, jsonError, jsonOk, requireApiAuth } from "@/lib/api-helpers";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: NextRequest) {
-  const { errorResponse } = await requireApiAuth(["admin", "user"]);
+  const { instituteId, errorResponse } = await requireApiAuth(["INSTITUTE_ADMIN", "STAFF"]);
   if (errorResponse) return errorResponse;
+  if (!instituteId) return jsonError("Institute context required.", 403);
 
   try {
     const sp = request.nextUrl.searchParams;
@@ -24,19 +25,31 @@ export async function GET(request: NextRequest) {
 
     const [students, fees, expenses, attendances] = await Promise.all([
       prisma.registerStudent.findMany({
-        where: dateRange ? { admissionDate: dateRange } : undefined,
+        where: {
+          instituteId,
+          ...(dateRange ? { admissionDate: dateRange } : {}),
+        },
         orderBy: { admissionDate: "desc" },
       }),
       prisma.addFee.findMany({
-        where: dateRange ? { date: dateRange } : undefined,
+        where: {
+          instituteId,
+          ...(dateRange ? { date: dateRange } : {}),
+        },
         orderBy: { date: "desc" },
       }),
       prisma.addExpense.findMany({
-        where: dateRange ? { date: dateRange } : undefined,
+        where: {
+          instituteId,
+          ...(dateRange ? { date: dateRange } : {}),
+        },
         orderBy: { date: "desc" },
       }),
       prisma.studentAttendance.findMany({
-        where: dateRange ? { attendanceDate: dateRange } : undefined,
+        where: {
+          instituteId,
+          ...(dateRange ? { attendanceDate: dateRange } : {}),
+        },
         include: {
           student: { select: { studentId: true, sName: true, course: true } },
         },

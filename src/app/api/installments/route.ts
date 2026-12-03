@@ -1,14 +1,15 @@
 import { NextRequest } from "next/server";
-import { handleRouteError, jsonOk, requireApiAuth } from "@/lib/api-helpers";
+import { handleRouteError, jsonError, jsonOk, requireApiAuth } from "@/lib/api-helpers";
 import { listDueInstallments } from "@/services/installment.service";
 
 export async function GET(request: NextRequest) {
-  const { errorResponse } = await requireApiAuth(["admin", "user"]);
+  const { instituteId, errorResponse } = await requireApiAuth(["INSTITUTE_ADMIN", "STAFF"]);
   if (errorResponse) return errorResponse;
+  if (!instituteId) return jsonError("Institute context required.", 403);
 
   try {
     const sp = request.nextUrl.searchParams;
-    const data = await listDueInstallments({
+    const data = await listDueInstallments(instituteId, {
       search: sp.get("search") ?? undefined,
       status: sp.get("status") ?? "All",
       overdue: sp.get("overdue") ?? "All",
