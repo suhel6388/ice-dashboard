@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { Check, Send, X } from "lucide-react";
-import { PLAN_CATALOG, type PlanDefinition } from "@/lib/plans";
+import { SUBSCRIPTION_PLANS, type SubscriptionPlanMeta } from "@/lib/plans";
 import { formatINR } from "@/lib/constants";
 
 export function SubscriptionPricing() {
-  const [modalPlan, setModalPlan] = useState<PlanDefinition | null>(null);
+  const [modalPlan, setModalPlan] = useState<SubscriptionPlanMeta | null>(null);
   const [instituteName, setInstituteName] = useState("");
   const [contactName, setContactName] = useState("");
   const [email, setEmail] = useState("");
@@ -18,12 +18,12 @@ export function SubscriptionPricing() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  function openPlanModal(plan: PlanDefinition) {
+  function openPlanModal(plan: SubscriptionPlanMeta) {
     setModalPlan(plan);
     setStatusMsg(null);
     setErrorMsg(null);
     setMessage(
-      plan.isCustom
+      plan.code === "CUSTOM"
         ? "We need a custom plan for multi-branch operations and higher student capacity."
         : `Interested in activating the ${plan.name} subscription plan for our institute.`
     );
@@ -69,51 +69,54 @@ export function SubscriptionPricing() {
   return (
     <>
       <div className="pricing-grid">
-        {PLAN_CATALOG.map((plan) => (
-          <article
-            key={plan.code}
-            className={`plan-card ${plan.highlighted ? "plan-card--featured" : ""}`}
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-bold text-[var(--color-ink)]">{plan.name}</h3>
-                {plan.highlighted && (
-                  <span className="px-2 py-0.5 rounded-[5px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] text-[11px] font-semibold">
-                    Popular
-                  </span>
-                )}
-              </div>
-
-              <div className="mt-3 flex items-baseline gap-1.5">
-                <span className="text-2xl font-bold num text-[var(--color-ink)]">
-                  {plan.priceInr !== null ? formatINR(plan.priceInr) : "Custom"}
-                </span>
-              </div>
-              <p className="text-xs text-[var(--color-muted)] mt-0.5">{plan.billingLabel}</p>
-
-              <p className="text-xs text-[var(--color-ink-2)] mt-3 leading-relaxed">
-                {plan.description}
-              </p>
-
-              <ul className="mt-4 space-y-2 text-xs text-[var(--color-ink-2)] list-none p-0">
-                {plan.features.map((feat) => (
-                  <li key={feat} className="flex items-start gap-2">
-                    <Check size={14} className="text-[var(--color-success)] shrink-0 mt-0.5" />
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => openPlanModal(plan)}
-              className={plan.highlighted ? "btn-primary w-full mt-5" : "btn-quiet w-full mt-5"}
+        {SUBSCRIPTION_PLANS.map((plan) => {
+          const isCustom = plan.code === "CUSTOM";
+          return (
+            <article
+              key={plan.code}
+              className={`plan-card ${plan.highlight ? "plan-card--featured" : ""}`}
             >
-              {plan.isCustom ? "Contact Sales" : "Select Plan"}
-            </button>
-          </article>
-        ))}
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-bold text-[var(--color-ink)]">{plan.name}</h3>
+                  {plan.highlight && (
+                    <span className="px-2 py-0.5 rounded-[5px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] text-[11px] font-semibold">
+                      Popular
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-3 flex items-baseline gap-1.5">
+                  <span className="text-2xl font-bold num text-[var(--color-ink)]">
+                    {plan.priceInr !== null ? formatINR(plan.priceInr) : "Custom"}
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--color-muted)] mt-0.5">{plan.durationLabel}</p>
+
+                <p className="text-xs text-[var(--color-ink-2)] mt-3 leading-relaxed">
+                  {plan.summary}
+                </p>
+
+                <ul className="mt-4 space-y-2 text-xs text-[var(--color-ink-2)] list-none p-0">
+                  {plan.features.map((feat) => (
+                    <li key={feat} className="flex items-start gap-2">
+                      <Check size={14} className="text-[var(--color-success)] shrink-0 mt-0.5" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => openPlanModal(plan)}
+                className={plan.highlight ? "btn-primary w-full mt-5" : "btn-quiet w-full mt-5"}
+              >
+                {isCustom ? "Contact Sales" : "Select Plan"}
+              </button>
+            </article>
+          );
+        })}
       </div>
 
       {modalPlan && (
@@ -127,7 +130,7 @@ export function SubscriptionPricing() {
             <div className="flex items-start justify-between gap-3 pb-4 border-b border-[var(--color-rule)]">
               <div>
                 <h3 className="text-lg font-bold text-[var(--color-ink)]">
-                  {modalPlan.isCustom
+                  {modalPlan.code === "CUSTOM"
                     ? "Contact Sales for Custom Plan"
                     : `Activate ${modalPlan.name} Plan`}
                 </h3>

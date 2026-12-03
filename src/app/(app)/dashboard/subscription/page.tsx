@@ -156,13 +156,14 @@ export default function SubscriptionPage() {
       <div>
         <h2 className="text-lg font-bold mb-3">Available Subscription Plans</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {PLAN_CATALOG.map((plan) => {
+          {SUBSCRIPTION_PLANS.map((plan) => {
             const isCurrent = sub?.planCode === plan.code;
+            const isCustom = plan.code === "CUSTOM";
             return (
               <div
                 key={plan.code}
                 className={`sheet-surface p-4 flex flex-col justify-between ${
-                  plan.highlighted ? "border-[var(--color-accent)]" : ""
+                  plan.highlight ? "border-[var(--color-accent)]" : ""
                 }`}
               >
                 <div>
@@ -177,7 +178,7 @@ export default function SubscriptionPage() {
                   <div className="mt-2 text-2xl font-bold num">
                     {plan.priceInr !== null ? formatINR(plan.priceInr) : "Custom"}
                   </div>
-                  <div className="text-xs text-[var(--color-muted)] mt-0.5">{plan.billingLabel}</div>
+                  <div className="text-xs text-[var(--color-muted)] mt-0.5">{plan.durationLabel}</div>
                   <ul className="mt-3 space-y-1.5 text-xs text-[var(--color-ink-2)]">
                     {plan.features.map((f) => (
                       <li key={f} className="flex items-start gap-1.5">
@@ -193,14 +194,14 @@ export default function SubscriptionPage() {
                   onClick={() => {
                     setSelectedPlan(plan.name);
                     setMessage(
-                      plan.isCustom
+                      isCustom
                         ? "We would like a custom multi-branch plan for our institute."
                         : `Please upgrade our institute to the ${plan.name} plan.`
                     );
                   }}
                   className={isCurrent ? "btn-quiet w-full mt-4 text-xs" : "btn-primary w-full mt-4 text-xs"}
                 >
-                  {plan.isCustom ? "Contact Sales" : "Request Upgrade"}
+                  {isCustom ? "Contact Sales" : "Request Upgrade"}
                 </button>
               </div>
             );
@@ -288,4 +289,5 @@ export default function SubscriptionPage() {
         </form>
       </div>
     </div>
- 
+  );
+}

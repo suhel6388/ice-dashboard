@@ -1,34 +1,36 @@
+/* Hallmark | direction: warm-ledger | type: plus-jakarta+jetbrains | accent: cobalt */
 .im-header {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky-nav);
   border-bottom: 1px solid var(--color-rule);
   background: var(--color-paper);
-  padding-block: 14px;
+  padding-block: var(--space-md);
 }
 
 .im-hero {
-  padding-block: 64px 56px;
+  padding-block: var(--space-2xl) var(--space-2xl);
   border-bottom: 1px solid var(--color-rule);
 }
 
 .im-band {
-  padding-block: 64px;
+  padding-block: var(--space-2xl);
   border-bottom: 1px solid var(--color-rule);
 }
 
 .im-preview-card {
   background: var(--color-plate-solid);
+  color: var(--color-ink);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-  padding: 24px;
+  padding: var(--space-lg);
 }
 
 .pricing-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--space-md);
 }
 
 @media (max-width: 72rem) {
@@ -48,9 +50,10 @@
   flex-direction: column;
   justify-content: space-between;
   background: var(--color-plate-solid);
+  color: var(--color-ink);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
-  padding: 20px;
+  padding: var(--space-md);
   box-shadow: var(--shadow-card);
 }
 

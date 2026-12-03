@@ -74,9 +74,7 @@ export default function LandingPage() {
                 Clear daily software for training institutes.
               </h1>
               <p className="text-[var(--text-lead)] text-[var(--color-ink-2)] max-w-[58ch] leading-relaxed">
-                Manage student admissions, sequential serial fee receipts, monthly installments,
-                expenses, and lab attendance across separate institute workspaces with zero spreadsheet
-                clutter.
+                Run student admissions, serial fee receipts, installments, and attendance from one workspace.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">

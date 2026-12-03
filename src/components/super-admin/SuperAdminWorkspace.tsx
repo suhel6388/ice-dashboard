@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Building2, Plus, RefreshCw, ShieldCheck, Sparkles, X } from "lucide-react";
-import { PLAN_CATALOG, type SubscriptionPlanCode } from "@/lib/plans";
+import { SUBSCRIPTION_PLANS, type PlanCode as SubscriptionPlanCode } from "@/lib/plans";
 import { formatDateISO, formatINR } from "@/lib/constants";
 import { EmptyState, ErrorBanner, TableSkeleton } from "@/components/ui/DataState";
 
@@ -115,7 +115,7 @@ export function SuperAdminWorkspace() {
   }, [loadAll]);
 
   function openUpgradeModal(inst: InstituteRow) {
-    const defaultPlan = PLAN_CATALOG.find((p) => p.code === "ANNUAL_12")!;
+    const defaultPlan = SUBSCRIPTION_PLANS.find((p) => p.code === "ANNUAL_12")!;
     setUpgradeTarget(inst);
     setUpgradeForm({
       planCode: defaultPlan.code,
@@ -129,7 +129,7 @@ export function SuperAdminWorkspace() {
   }
 
   function handleUpgradePlanSelect(code: SubscriptionPlanCode) {
-    const meta = PLAN_CATALOG.find((p) => p.code === code);
+    const meta = SUBSCRIPTION_PLANS.find((p) => p.code === code);
     setUpgradeForm((prev) => ({
       ...prev,
       planCode: code,
@@ -339,7 +339,7 @@ export function SuperAdminWorkspace() {
           className={tab === "leads" ? "btn-primary" : "btn-quiet"}
         >
           <Sparkles size={15} />
-          <span>Custom Plan Sales Leads ({leads.length})</span>
+          <span>Sales Leads ({leads.length})</span>
         </button>
       </div>
 
@@ -648,7 +648,7 @@ export function SuperAdminWorkspace() {
                     value={createForm.planCode}
                     onChange={(e) => {
                       const code = e.target.value as SubscriptionPlanCode;
-                      const plan = PLAN_CATALOG.find((p) => p.code === code);
+                      const plan = SUBSCRIPTION_PLANS.find((p) => p.code === code);
                       setCreateForm((p) => ({
                         ...p,
                         planCode: code,
@@ -657,7 +657,7 @@ export function SuperAdminWorkspace() {
                     }}
                     className="field-input"
                   >
-                    {PLAN_CATALOG.map((p) => (
+                    {SUBSCRIPTION_PLANS.map((p) => (
                       <option key={p.code} value={p.code}>
                         {p.name} ({p.priceInr !== null ? formatINR(p.priceInr) : "Custom"})
                       </option>
@@ -764,7 +764,7 @@ export function SuperAdminWorkspace() {
                     onChange={(e) => handleUpgradePlanSelect(e.target.value as SubscriptionPlanCode)}
                     className="field-input"
                   >
-                    {PLAN_CATALOG.map((p) => (
+                    {SUBSCRIPTION_PLANS.map((p) => (
                       <option key={p.code} value={p.code}>
                         {p.name}
                       </option>
