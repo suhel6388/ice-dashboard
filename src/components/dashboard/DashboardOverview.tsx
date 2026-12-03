@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import {
@@ -11,13 +10,14 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  CreditCard,
   LogIn,
   LogOut,
   Users,
   UserCheck,
   GraduationCap,
 } from "lucide-react";
-import { ATTENDANCE_BATCHES, formatINR } from "@/lib/constants";
+import { ATTENDANCE_BATCHES, formatDateISO, formatINR } from "@/lib/constants";
 import { ErrorBanner, TableSkeleton } from "@/components/ui/DataState";
 import {
   BreakdownPieChart,
@@ -38,6 +38,19 @@ const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
 interface DashboardData {
   range: string;
+  institute: {
+    id: string;
+    name: string;
+    slug: string;
+    studentPrefix: string;
+    receiptPrefix: string;
+    isActive: boolean;
+  } | null;
+  subscription: {
+    planCode: string;
+    status: string;
+    endsAt: string;
+  } | null;
   kpis: {
     totalStudentCount: number;
     admissionsInRange: number;
@@ -82,7 +95,9 @@ export function DashboardOverview() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [openAccordion, setOpenAccordion] = useState<"admissions" | "courses" | "expenses">("admissions");
+  const [openAccordion, setOpenAccordion] = useState<"admissions" | "courses" | "expenses">(
+    "admissions"
+  );
   const [selectedDay, setSelectedDay] = useState<string>("Wed");
 
   const loadDashboard = useCallback(async () => {
@@ -117,117 +132,95 @@ export function DashboardOverview() {
       ? Math.min(100, Math.round((data.kpis.presentToday / data.kpis.totalStudentCount) * 100))
       : 0;
 
-  const totalCashflow =
-    data
-      ? Math.max(
-          1,
-          data.kpis.totalAdmissionDeposit + data.kpis.totalFeeCollected + data.kpis.totalExpenses
-        )
-      : 1;
+  const totalCashflow = data
+    ? Math.max(
+        1,
+        data.kpis.totalAdmissionDeposit + data.kpis.totalFeeCollected + data.kpis.totalExpenses
+      )
+    : 1;
   const feeSharePct = data
-    ? Math.round(((data.kpis.totalAdmissionDeposit + data.kpis.totalFeeCollected) / totalCashflow) * 100)
+    ? Math.round(
+        ((data.kpis.totalAdmissionDeposit + data.kpis.totalFeeCollected) / totalCashflow) * 100
+      )
     : 65;
-  const expenseSharePct = data
-    ? Math.max(0, 100 - feeSharePct)
-    : 35;
+  const expenseSharePct = data ? Math.max(0, 100 - feeSharePct) : 35;
 
   return (
-    <div className="space-y-6 pt-2">
-      {/* Welcome Header & KPI Lockups (Peoplexio style) */}
+    <div className="space-y-6 pt-1">
       <FadeInUp className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--color-ink)]">
-              Welcome in, <span className="text-[#6f4df6]">ICE Computer</span>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-ink)]">
+              {data?.institute?.name || "Institute Dashboard"}
             </h1>
 
-            <div className="inline-flex flex-wrap gap-1 glass-pill p-1" role="group" aria-label="Time range">
-              {RANGE_OPTIONS.map((opt) => {
-                const active = range === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setRange(opt.value)}
-                    aria-pressed={active}
-                    className={`relative px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
-                      active ? "text-white" : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="dash-range-pill"
-                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        className="absolute inset-0 rounded-full bg-[#221a58]"
-                      />
-                    )}
-                    <span className="relative z-10">{opt.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {data?.subscription && (
+              <Link
+                href="/dashboard/subscription"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[7px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] text-xs font-semibold no-underline"
+              >
+                <CreditCard size={13} />
+                <span>
+                  {data.subscription.planCode} ({data.subscription.status}) until{" "}
+                  {formatDateISO(data.subscription.endsAt)}
+                </span>
+              </Link>
+            )}
           </div>
 
-          {/* Horizontal Progress Pills Strip */}
-          {data && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
-              <div>
-                <div className="text-[11px] font-medium text-[var(--color-muted)] mb-1">
-                  Fee Share
-                </div>
-                <div className="h-9 rounded-full bg-[#221a58] text-white px-4 flex items-center text-xs font-semibold num">
-                  {feeSharePct}%
-                </div>
-              </div>
-              <div>
-                <div className="text-[11px] font-medium text-[var(--color-muted)] mb-1">
-                  Attendance
-                </div>
-                <div className="h-9 rounded-full bg-[#6f4df6] text-white px-4 flex items-center text-xs font-semibold num">
-                  {attendancePct}%
-                </div>
-              </div>
-              <div>
-                <div className="text-[11px] font-medium text-[var(--color-muted)] mb-1">
-                  Expenses
-                </div>
-                <div className="h-9 rounded-full striped-track border border-[var(--color-rule)] px-4 flex items-center text-xs font-semibold text-[var(--color-ink)] num">
-                  {expenseSharePct}%
-                </div>
-              </div>
-              <div>
-                <div className="text-[11px] font-medium text-[var(--color-muted)] mb-1">
-                  In Lab Now
-                </div>
-                <div className="h-9 rounded-full glass-pill px-4 flex items-center text-xs font-semibold text-[var(--color-ink)] num">
-                  {data.kpis.currentlyCheckedIn} active
-                </div>
-              </div>
-            </div>
-          )}
+          <div
+            className="inline-flex flex-wrap gap-1 p-1 rounded-[12px] border border-[var(--color-rule)] bg-[var(--color-plate-solid)]"
+            role="group"
+            aria-label="Time range"
+          >
+            {RANGE_OPTIONS.map((opt) => {
+              const active = range === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setRange(opt.value)}
+                  aria-pressed={active}
+                  className={`relative px-3 py-1.5 rounded-[8px] text-xs font-semibold cursor-pointer transition-colors ${
+                    active
+                      ? "text-[var(--color-accent-ink)]"
+                      : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="dash-range-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-[8px] bg-[var(--color-accent)]"
+                    />
+                  )}
+                  <span className="relative z-10">{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Right Top Big Stat Lockups */}
         {data && (
-          <div className="flex flex-wrap items-center gap-6 sm:gap-8">
+          <div className="flex flex-wrap items-center gap-5 sm:gap-7">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#ebe6ff] text-[#6f4df6] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center">
                 <Users size={18} />
               </div>
               <div>
-                <div className="text-2xl sm:text-3xl font-extrabold num leading-none text-[var(--color-ink)]">
+                <div className="text-2xl font-bold num leading-none text-[var(--color-ink)]">
                   {data.kpis.totalStudentCount}
                 </div>
-                <div className="text-xs text-[var(--color-muted)] mt-1">Students</div>
+                <div className="text-xs text-[var(--color-muted)] mt-1">Total Students</div>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#ebe6ff] text-[#6f4df6] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center">
                 <UserCheck size={18} />
               </div>
               <div>
-                <div className="text-2xl sm:text-3xl font-extrabold num leading-none text-[var(--color-ink)]">
+                <div className="text-2xl font-bold num leading-none text-[var(--color-ink)]">
                   {data.kpis.presentToday}
                 </div>
                 <div className="text-xs text-[var(--color-muted)] mt-1">Present Today</div>
@@ -235,11 +228,11 @@ export function DashboardOverview() {
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#ebe6ff] text-[#6f4df6] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center">
                 <GraduationCap size={18} />
               </div>
               <div>
-                <div className="text-2xl sm:text-3xl font-extrabold num leading-none text-[var(--color-ink)]">
+                <div className="text-2xl font-bold num leading-none text-[var(--color-ink)]">
                   {data.kpis.admissionsInRange}
                 </div>
                 <div className="text-xs text-[var(--color-muted)] mt-1">Admissions</div>
@@ -255,53 +248,50 @@ export function DashboardOverview() {
         <ErrorBanner message={error} onRetry={loadDashboard} />
       ) : data ? (
         <>
-          {/* Main Bento Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-5">
-            {/* Left Featured Card (Campus & Today Collection) */}
-            <GlassBentoCard delay={0.05} className="xl:col-span-3 p-3 flex flex-col justify-between min-h-[300px]">
-              <div className="relative flex-1 rounded-[20px] overflow-hidden min-h-[240px]">
-                <Image
-                  src="/images/campus/cm-deep-ellum-12122018-28-1-1920.jpg"
-                  alt="ICE Computer Institute Lab"
-                  fill
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#221a58]/85 via-[#221a58]/20 to-transparent" />
-                <div className="absolute left-3 right-3 bottom-3 flex items-end justify-between gap-2">
-                  <div className="text-white">
-                    <div className="font-bold text-base leading-tight">Today&apos;s Intake</div>
-                    <div className="text-xs text-white/75 mt-0.5">
-                      Weekly {formatINR(data.kpis.weeklyDeposit)}
-                    </div>
-                  </div>
-                  <div className="px-3 py-1.5 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 text-white text-right">
-                    <div className="font-[family-name:var(--font-outlier)] text-sm font-bold num">
-                      {formatINR(data.kpis.todayDeposit)}
-                    </div>
-                    <div className="text-[10px] text-white/80">Collected Today</div>
-                  </div>
+            <GlassBentoCard delay={0.04} className="xl:col-span-3 p-5 flex flex-col justify-between">
+              <div>
+                <div className="text-xs font-semibold text-[var(--color-muted)]">Today&apos;s Intake</div>
+                <div className="mt-2 font-[family-name:var(--font-outlier)] text-3xl font-bold num text-[var(--color-ink)]">
+                  {formatINR(data.kpis.todayDeposit)}
                 </div>
+                <div className="mt-1 text-xs text-[var(--color-muted)]">
+                  Weekly deposits {formatINR(data.kpis.weeklyDeposit)}
+                </div>
+              </div>
+
+              <div className="mt-6 pt-4 border-t border-[var(--color-rule)] space-y-2 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-[var(--color-muted)]">Fee Share</span>
+                  <span className="font-semibold num">{feeSharePct}%</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[var(--color-muted)]">Expense Share</span>
+                  <span className="font-semibold num">{expenseSharePct}%</span>
+                </div>
+                <Link href="/dashboard/fees" className="btn-primary w-full mt-2 text-xs">
+                  Collect Fee Receipt
+                </Link>
               </div>
             </GlassBentoCard>
 
-            {/* Middle-Left: Admissions & Fee Progress Bar Chart */}
-            <GlassBentoCard delay={0.1} className="xl:col-span-3 p-5 flex flex-col justify-between">
+            <GlassBentoCard delay={0.08} className="xl:col-span-3 p-5 flex flex-col justify-between">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="text-sm font-semibold text-[var(--color-ink)]">
-                    Admission Progress
+                    Admission Trend
                   </div>
                   <div className="mt-1 flex items-baseline gap-2">
-                    <span className="text-3xl font-extrabold num text-[var(--color-ink)]">
+                    <span className="text-2xl font-bold num text-[var(--color-ink)]">
                       {data.kpis.admissionsInRange}
                     </span>
-                    <span className="text-xs text-[var(--color-muted)]">students in range</span>
+                    <span className="text-xs text-[var(--color-muted)]">in range</span>
                   </div>
                 </div>
                 <Link
                   href="/dashboard/students"
                   aria-label="Open students register"
-                  className="w-8 h-8 rounded-full border border-[var(--color-rule)] bg-white/80 flex items-center justify-center text-[var(--color-ink)] hover:bg-[#221a58] hover:text-white transition-colors"
+                  className="w-8 h-8 rounded-[8px] border border-[var(--color-rule-2)] bg-[var(--color-paper-2)] flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-accent)] hover:text-[var(--color-accent-ink)] transition-colors"
                 >
                   <ArrowUpRight size={15} />
                 </Link>
@@ -312,39 +302,35 @@ export function DashboardOverview() {
               </div>
             </GlassBentoCard>
 
-            {/* Middle-Right: Circular Lab Attendance Tracker */}
-            <GlassBentoCard delay={0.15} className="xl:col-span-3 p-5 flex flex-col justify-between">
+            <GlassBentoCard delay={0.12} className="xl:col-span-3 p-5 flex flex-col justify-between">
               <div className="flex items-start justify-between gap-2">
-                <div className="text-sm font-semibold text-[var(--color-ink)]">
-                  Lab Attendance
-                </div>
+                <div className="text-sm font-semibold text-[var(--color-ink)]">Lab Attendance</div>
                 <Link
                   href="/dashboard/attendance"
                   aria-label="Open attendance desk"
-                  className="w-8 h-8 rounded-full border border-[var(--color-rule)] bg-white/80 flex items-center justify-center text-[var(--color-ink)] hover:bg-[#221a58] hover:text-white transition-colors"
+                  className="w-8 h-8 rounded-[8px] border border-[var(--color-rule-2)] bg-[var(--color-paper-2)] flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-accent)] hover:text-[var(--color-accent-ink)] transition-colors"
                 >
                   <ArrowUpRight size={15} />
                 </Link>
               </div>
 
               <div className="my-4 flex items-center justify-center">
-                <div className="relative w-36 h-36 flex items-center justify-center">
+                <div className="relative w-32 h-32 flex items-center justify-center">
                   <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
                     <circle
                       cx="60"
                       cy="60"
                       r="50"
                       fill="none"
-                      stroke="rgba(111, 77, 246, 0.16)"
+                      stroke="var(--color-rule)"
                       strokeWidth="8"
-                      strokeDasharray="4 5"
                     />
                     <circle
                       cx="60"
                       cy="60"
                       r="50"
                       fill="none"
-                      stroke="#6f4df6"
+                      stroke="var(--color-accent)"
                       strokeWidth="8"
                       strokeLinecap="round"
                       strokeDasharray={314}
@@ -364,14 +350,14 @@ export function DashboardOverview() {
                 <div className="flex items-center gap-2">
                   <Link
                     href="/dashboard/attendance"
-                    className="w-9 h-9 rounded-full bg-white border border-[var(--color-rule)] flex items-center justify-center text-[#6f4df6] hover:bg-[#ebe6ff]"
+                    className="w-9 h-9 rounded-[9px] bg-[var(--color-accent-soft)] border border-[var(--color-rule)] flex items-center justify-center text-[var(--color-accent)]"
                     title="Check In Student"
                   >
                     <LogIn size={15} />
                   </Link>
                   <Link
                     href="/dashboard/attendance?state=checked_in"
-                    className="w-9 h-9 rounded-full bg-white border border-[var(--color-rule)] flex items-center justify-center text-[var(--color-ink)] hover:bg-[#ebe6ff]"
+                    className="w-9 h-9 rounded-[9px] bg-[var(--color-paper-2)] border border-[var(--color-rule)] flex items-center justify-center text-[var(--color-ink)]"
                     title="Check Out Student"
                   >
                     <LogOut size={15} />
@@ -379,20 +365,19 @@ export function DashboardOverview() {
                 </div>
                 <Link
                   href="/dashboard/attendance"
-                  className="w-9 h-9 rounded-full bg-[#221a58] text-white flex items-center justify-center hover:bg-[#6f4df6] transition-colors"
-                  title="Attendance Register"
+                  className="btn-quiet min-h-[36px] px-3 text-xs"
                 >
-                  <Clock size={15} />
+                  <Clock size={14} />
+                  <span>Open Log</span>
                 </Link>
               </div>
             </GlassBentoCard>
 
-            {/* Right Column: Split Cashflow + Dark Indigo Queue Card */}
             <div className="xl:col-span-3 flex flex-col gap-5">
-              <GlassBentoCard delay={0.18} className="p-5">
+              <GlassBentoCard delay={0.16} className="p-5">
                 <div className="flex items-baseline justify-between">
                   <span className="text-sm font-semibold text-[var(--color-ink)]">
-                    Period Balance
+                    Period Net Balance
                   </span>
                   <span className="font-[family-name:var(--font-outlier)] text-lg font-bold num text-[var(--color-ink)]">
                     {formatINR(data.kpis.netBalance)}
@@ -400,13 +385,13 @@ export function DashboardOverview() {
                 </div>
                 <div className="mt-3 flex items-center gap-1.5">
                   <div
-                    className="h-7 rounded-xl bg-[#7c5cfc] text-white text-[10px] font-semibold flex items-center px-2.5 num"
+                    className="h-7 rounded-[7px] bg-[var(--color-accent)] text-[var(--color-accent-ink)] text-[10px] font-semibold flex items-center px-2.5 num"
                     style={{ width: `${Math.max(28, feeSharePct)}%` }}
                   >
                     Income {feeSharePct}%
                   </div>
                   <div
-                    className="h-7 rounded-xl bg-[#221a58] text-white text-[10px] font-semibold flex items-center px-2.5 num"
+                    className="h-7 rounded-[7px] bg-[var(--color-paper-3)] text-[var(--color-ink)] text-[10px] font-semibold flex items-center px-2.5 num"
                     style={{ width: `${Math.max(20, expenseSharePct)}%` }}
                   >
                     Exp
@@ -414,16 +399,18 @@ export function DashboardOverview() {
                 </div>
               </GlassBentoCard>
 
-              <GlassBentoCard dark delay={0.22} className="p-5 flex-1 flex flex-col justify-between">
-                <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                  <span className="text-sm font-semibold text-white">Today&apos;s Check-Ins</span>
-                  <span className="font-[family-name:var(--font-outlier)] text-xs text-[#c4b5fd] num">
+              <GlassBentoCard delay={0.2} className="p-5 flex-1 flex flex-col justify-between">
+                <div className="flex items-center justify-between pb-3 border-b border-[var(--color-rule)]">
+                  <span className="text-sm font-semibold text-[var(--color-ink)]">
+                    Today&apos;s Check-Ins
+                  </span>
+                  <span className="font-[family-name:var(--font-outlier)] text-xs text-[var(--color-accent)] num">
                     {data.recentAttendance.length} logged
                   </span>
                 </div>
 
                 {data.recentAttendance.length === 0 ? (
-                  <p className="py-5 text-xs text-white/65">
+                  <p className="py-5 text-xs text-[var(--color-muted)]">
                     No attendance check-ins recorded yet today.
                   </p>
                 ) : (
@@ -436,22 +423,22 @@ export function DashboardOverview() {
                             <span
                               className={`w-5 h-5 rounded-full shrink-0 inline-flex items-center justify-center ${
                                 done
-                                  ? "bg-[#7c5cfc] text-white"
-                                  : "border border-white/45 text-transparent"
+                                  ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)]"
+                                  : "border border-[var(--color-rule-2)] text-transparent"
                               }`}
                             >
                               <Check size={11} />
                             </span>
                             <div className="truncate">
-                              <div className="text-white/95 font-medium truncate">
+                              <div className="text-[var(--color-ink)] font-medium truncate">
                                 {a.student.sName}
                               </div>
-                              <div className="text-[10px] text-white/60 font-[family-name:var(--font-outlier)]">
-                                {a.studentId} · {a.student.course}
+                              <div className="text-[10px] text-[var(--color-muted)] font-[family-name:var(--font-outlier)]">
+                                {a.studentId} ({a.student.course})
                               </div>
                             </div>
                           </div>
-                          <span className="font-[family-name:var(--font-outlier)] text-[11px] text-[#c4b5fd] shrink-0">
+                          <span className="font-[family-name:var(--font-outlier)] text-[11px] text-[var(--color-muted)] shrink-0">
                             {new Date(a.checkInAt).toLocaleTimeString("en-IN", {
                               hour: "2-digit",
                               minute: "2-digit",
@@ -466,10 +453,8 @@ export function DashboardOverview() {
             </div>
           </div>
 
-          {/* Bottom Bento Row: Expandable Summary + Batch Timeline */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Left Accordion Panel */}
-            <GlassBentoCard delay={0.25} className="lg:col-span-4 p-5 space-y-2">
+            <GlassBentoCard delay={0.22} className="lg:col-span-4 p-5 space-y-2">
               <div className="border-b border-[var(--color-rule)] pb-2">
                 <button
                   type="button"
@@ -477,25 +462,29 @@ export function DashboardOverview() {
                   className="w-full flex items-center justify-between py-2 text-sm font-semibold text-[var(--color-ink)] cursor-pointer"
                 >
                   <span>Recent Admissions</span>
-                  {openAccordion === "admissions" ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                  {openAccordion === "admissions" ? (
+                    <ChevronUp size={16} />
+                  ) : (
+                    <ChevronDown size={16} />
+                  )}
                 </button>
                 {openAccordion === "admissions" && (
                   <div className="pt-2 pb-1 space-y-2">
                     {data.recentStudents.length === 0 ? (
-                      <p className="text-xs text-[var(--color-muted)]">No admissions in this range.</p>
+                      <p className="text-xs text-[var(--color-muted)]">No admissions in range.</p>
                     ) : (
                       data.recentStudents.slice(0, 4).map((s) => (
                         <div
                           key={s.studentId}
-                          className="p-2.5 rounded-2xl bg-white/75 border border-[var(--color-rule)] flex items-center justify-between text-xs"
+                          className="p-2.5 well-surface flex items-center justify-between text-xs"
                         >
                           <div>
                             <div className="font-semibold text-[var(--color-ink)]">{s.sName}</div>
                             <div className="text-[var(--color-muted)] font-[family-name:var(--font-outlier)]">
-                              {s.studentId} · {s.course}
+                              {s.studentId} ({s.course})
                             </div>
                           </div>
-                          <span className="font-[family-name:var(--font-outlier)] font-semibold text-[#6f4df6] num">
+                          <span className="font-[family-name:var(--font-outlier)] font-semibold text-[var(--color-accent)] num">
                             {formatINR(s.depositFee)}
                           </span>
                         </div>
@@ -512,11 +501,18 @@ export function DashboardOverview() {
                   className="w-full flex items-center justify-between py-2 text-sm font-semibold text-[var(--color-ink)] cursor-pointer"
                 >
                   <span>Fees by Course</span>
-                  {openAccordion === "courses" ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                  {openAccordion === "courses" ? (
+                    <ChevronUp size={16} />
+                  ) : (
+                    <ChevronDown size={16} />
+                  )}
                 </button>
                 {openAccordion === "courses" && (
                   <div className="pt-2">
-                    <BreakdownPieChart data={data.charts.feeByCourse} emptyLabel="No fees recorded." />
+                    <BreakdownPieChart
+                      data={data.charts.feeByCourse}
+                      emptyLabel="No fees recorded."
+                    />
                   </div>
                 )}
               </div>
@@ -528,7 +524,11 @@ export function DashboardOverview() {
                   className="w-full flex items-center justify-between py-2 text-sm font-semibold text-[var(--color-ink)] cursor-pointer"
                 >
                   <span>Expenses by Category</span>
-                  {openAccordion === "expenses" ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                  {openAccordion === "expenses" ? (
+                    <ChevronUp size={16} />
+                  ) : (
+                    <ChevronDown size={16} />
+                  )}
                 </button>
                 {openAccordion === "expenses" && (
                   <div className="pt-2">
@@ -541,19 +541,16 @@ export function DashboardOverview() {
               </div>
             </GlassBentoCard>
 
-            {/* Right: Weekly Batch Timeline & Quick Financial Summary */}
-            <GlassBentoCard delay={0.3} className="lg:col-span-8 p-6 flex flex-col justify-between">
+            <GlassBentoCard delay={0.25} className="lg:col-span-8 p-6 flex flex-col justify-between">
               <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--color-rule)]">
                 <div>
-                  <h2 className="text-lg font-bold text-[var(--color-ink)]">
-                    Campus Lab Schedule
-                  </h2>
+                  <h2 className="text-lg font-bold text-[var(--color-ink)]">Lab Batch Schedule</h2>
                   <p className="text-xs text-[var(--color-muted)] mt-0.5">
-                    Select a day to review active lab slots and ledger totals
+                    Daily practical batches and period financial summary
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1.5 glass-pill p-1">
+                <div className="flex items-center gap-1 p-1 rounded-[10px] border border-[var(--color-rule)] bg-[var(--color-paper-2)]">
                   {WEEK_DAYS.map((day) => {
                     const active = selectedDay === day;
                     return (
@@ -561,9 +558,9 @@ export function DashboardOverview() {
                         key={day}
                         type="button"
                         onClick={() => setSelectedDay(day)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                        className={`px-2.5 py-1 rounded-[7px] text-xs font-semibold cursor-pointer transition-colors ${
                           active
-                            ? "bg-[#6f4df6] text-white"
+                            ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)]"
                             : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
                         }`}
                       >
@@ -575,27 +572,22 @@ export function DashboardOverview() {
               </div>
 
               <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {ATTENDANCE_BATCHES.map((batch, idx) => {
+                {ATTENDANCE_BATCHES.map((batch) => {
                   const [name, time] = batch.split(" (");
-                  const isWarm = idx % 2 === 1;
                   return (
                     <div
                       key={batch}
-                      className={`p-4 rounded-2xl flex items-center justify-between gap-3 ${
-                        isWarm
-                          ? "bg-[#f9e8be]/85 text-[#4d390b]"
-                          : "bg-[#ebe6ff]/85 text-[#221a58]"
-                      }`}
+                      className="p-4 well-surface flex items-center justify-between gap-3"
                     >
                       <div>
-                        <div className="text-sm font-bold">{name} Batch</div>
-                        <div className="text-xs opacity-75 mt-0.5">
-                          {selectedDay} · {time?.replace(")", "")}
+                        <div className="text-sm font-bold text-[var(--color-ink)]">{name} Batch</div>
+                        <div className="text-xs text-[var(--color-muted)] mt-0.5">
+                          {selectedDay} {time?.replace(")", "")}
                         </div>
                       </div>
                       <Link
                         href="/dashboard/attendance"
-                        className="px-3 py-1.5 rounded-full bg-white/80 text-xs font-semibold text-[var(--color-ink)] no-underline hover:bg-white"
+                        className="btn-quiet min-h-[32px] px-3 text-xs"
                       >
                         Check In
                       </Link>

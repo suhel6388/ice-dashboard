@@ -5,7 +5,7 @@ import { TableSkeleton } from "@/components/ui/DataState";
 export default function UserStudentsPage() {
   return (
     <Suspense fallback={<TableSkeleton rows={6} cols={7} />}>
-      <StudentsWorkspace canDelete={false} />
+      <StudentsWorkspace canEdit={false} canDelete={false} />
     </Suspense>
   );
 }

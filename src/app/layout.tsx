@@ -5,7 +5,7 @@ import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-jakarta",
   display: "swap",
 });
@@ -18,10 +18,12 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ICE Computer Institute — Bhopa Bazar, Chauri Chaura",
+  title: "Institute Manager — Simple Operations for Coaching & Computer Institutes",
   description:
-    "Practical computer training, student admissions, fee installment ledgers, and daily attendance management for ICE Computer Institute.",
+    "Multi-tenant institute management SaaS with student admissions, sequential serial fee receipts, installment tracking, attendance logs, and subscription control.",
 };
+
+const themeInitScript = `(function(){try{var k='im-theme';var m=localStorage.getItem(k);if(m==='light'||m==='dark'){document.documentElement.setAttribute('data-mode',m);}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -29,7 +31,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         <MotionProvider>{children}</MotionProvider>
       </body>

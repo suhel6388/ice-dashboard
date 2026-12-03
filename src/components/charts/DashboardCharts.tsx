@@ -14,12 +14,12 @@ import {
 } from "recharts";
 
 const CHART_PALETTE = [
-  "#6f4df6",
-  "#221a58",
-  "#a78bfa",
-  "#f59e0b",
-  "#10b981",
-  "#6366f1",
+  "#2563eb",
+  "#0f766e",
+  "#d97706",
+  "#475569",
+  "#0284c7",
+  "#16a34a",
 ];
 
 export function RegistrationsBarChart({
@@ -39,42 +39,35 @@ export function RegistrationsBarChart({
     <div className="w-full h-[220px]">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
-          <defs>
-            <linearGradient id="violetPillGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#8b5cf6" />
-              <stop offset="100%" stopColor="#5b38e6" />
-            </linearGradient>
-          </defs>
-          <CartesianGrid stroke="rgba(111, 77, 246, 0.08)" strokeDasharray="4 4" vertical={false} />
+          <CartesianGrid stroke="var(--color-rule)" strokeDasharray="4 4" vertical={false} />
           <XAxis
             dataKey="date"
-            tick={{ fontSize: 11, fill: "#6c6789" }}
+            tick={{ fontSize: 11, fill: "var(--color-muted)" }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fontSize: 11, fill: "#6c6789" }}
+            tick={{ fontSize: 11, fill: "var(--color-muted)" }}
             axisLine={false}
             tickLine={false}
           />
           <Tooltip
-            cursor={{ fill: "rgba(111, 77, 246, 0.06)" }}
+            cursor={{ fill: "var(--color-paper-2)" }}
             contentStyle={{
-              background: "rgba(255, 255, 255, 0.92)",
-              backdropFilter: "blur(12px)",
-              border: "1px solid rgba(111, 77, 246, 0.2)",
-              borderRadius: 16,
+              background: "var(--color-plate-solid)",
+              color: "var(--color-ink)",
+              border: "1px solid var(--color-rule-2)",
+              borderRadius: 10,
               fontSize: 12,
-              boxShadow: "0 10px 30px rgba(34, 26, 88, 0.1)",
             }}
           />
           <Bar
             dataKey="count"
             name="Admissions"
-            fill="url(#violetPillGrad)"
-            radius={[12, 12, 12, 12]}
-            barSize={16}
+            fill="var(--color-accent)"
+            radius={[6, 6, 0, 0]}
+            barSize={18}
           />
         </BarChart>
       </ResponsiveContainer>
@@ -110,7 +103,7 @@ export function BreakdownPieChart({
             innerRadius={50}
             outerRadius={82}
             paddingAngle={3}
-            cornerRadius={6}
+            cornerRadius={4}
           >
             {data.map((_, idx) => (
               <Cell key={idx} fill={CHART_PALETTE[idx % CHART_PALETTE.length]} />
@@ -119,10 +112,10 @@ export function BreakdownPieChart({
           <Tooltip
             formatter={(val) => `₹${Number(val ?? 0).toLocaleString("en-IN")}`}
             contentStyle={{
-              background: "rgba(255, 255, 255, 0.92)",
-              backdropFilter: "blur(12px)",
-              border: "1px solid rgba(111, 77, 246, 0.2)",
-              borderRadius: 16,
+              background: "var(--color-plate-solid)",
+              color: "var(--color-ink)",
+              border: "1px solid var(--color-rule-2)",
+              borderRadius: 10,
               fontSize: 12,
             }}
           />

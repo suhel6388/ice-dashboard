@@ -197,7 +197,7 @@ export function StudentsWorkspace({
         setStatusNotice(`Registered ${json.student.sName} (${json.student.studentId}).`);
         setDrawerMode("closed");
         await fetchStudents();
-        await openRegistrationPdf(json.student, json.installments ?? []);
+        await openRegistrationPdf(json.student, json.installments ?? [], json.institute);
       } else if (drawerMode === "edit") {
         const res = await fetch(`/api/students/${encodeURIComponent(form.studentId)}`, {
           method: "PATCH",
@@ -441,15 +441,17 @@ export function StudentsWorkspace({
                       >
                         <Printer size={15} />
                       </button>
-                      <button
-                        type="button"
-                        title="Edit student"
-                        aria-label={`Edit ${s.sName}`}
-                        onClick={() => openEditDrawer(s)}
-                        className="p-2 border border-[var(--color-rule)] rounded-[2px] hover:bg-[var(--color-paper-3)] cursor-pointer"
-                      >
-                        <Pencil size={15} />
-                      </button>
+                      {canEdit && (
+                        <button
+                          type="button"
+                          title="Edit student"
+                          aria-label={`Edit ${s.sName}`}
+                          onClick={() => openEditDrawer(s)}
+                          className="p-2 border border-[var(--color-rule)] rounded-[2px] hover:bg-[var(--color-paper-3)] cursor-pointer"
+                        >
+                          <Pencil size={15} />
+                        </button>
+                      )}
                       {canDelete && (
                         <button
                           type="button"
@@ -497,12 +499,12 @@ export function StudentsWorkspace({
       {/* Register / Edit Slide-Over Drawer */}
       {drawerMode !== "closed" && (
         <div
-          className="fixed inset-0 z-[var(--z-modal)] flex justify-end bg-black/40"
+          className="fixed inset-0 z-[var(--z-modal)] flex justify-end bg-[var(--color-scrim)]"
           role="dialog"
           aria-modal="true"
           aria-label={drawerMode === "create" ? "Register new student" : "Update student"}
         >
-          <div className="w-full max-w-2xl bg-white/90 backdrop-blur-2xl h-full overflow-y-auto rounded-l-[28px] border-l border-white p-6 sm:p-8 shadow-2xl">
+          <div className="w-full max-w-2xl bg-[var(--color-paper)] h-full overflow-y-auto border-l border-[var(--color-rule)] p-6 sm:p-8 shadow-2xl">
             <div className="flex items-center justify-between pb-4 border-b border-[var(--color-rule)]">
               <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold text-[var(--color-ink)]">
                 {drawerMode === "create" ? "Register student" : `Update ${form.studentId}`}

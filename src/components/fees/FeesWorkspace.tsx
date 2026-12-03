@@ -470,7 +470,7 @@ export function FeesWorkspace() {
       {/* Collect Fee Drawer */}
       {drawerOpen && (
         <div
-          className="fixed inset-0 z-[var(--z-modal)] flex justify-end bg-black/40"
+          className="fixed inset-0 z-[var(--z-modal)] flex justify-end bg-[var(--color-scrim)]"
           role="dialog"
           aria-modal="true"
           aria-label="Collect student fee"

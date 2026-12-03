@@ -14,47 +14,42 @@ const DESK_LINKS = [
     title: "Attendance Check-In & Out",
     desc: "Mark student arrival and departure timestamps by student ID and batch.",
     icon: Clock,
-    accent: "bg-[#6f4df6] text-white",
   },
   {
     href: "/user/students",
     title: "Student Register",
-    desc: "Admit new students, assign ICE IDs, update records, and print A4 forms.",
+    desc: "Admit new students, view fee status, and print admission forms.",
     icon: UserPlus,
-    accent: "bg-[#221a58] text-white",
   },
   {
     href: "/user/fees",
-    title: "Deposit Fee & Receipts",
-    desc: "Collect tuition fees, auto-settle installments, and print A6 receipts.",
+    title: "Deposit Fee & Serial Receipts",
+    desc: "Collect tuition fees, auto-assign serial receipts, and settle installments.",
     icon: Wallet,
-    accent: "bg-[#f9e8be] text-[#5a4312]",
   },
   {
     href: "/user/installments",
     title: "Due Installments",
     desc: "Review current due and overdue monthly installments by student.",
     icon: CalendarClock,
-    accent: "bg-[#ebe6ff] text-[#5b38e6]",
   },
   {
     href: "/user/expenses",
     title: "Expense Entries",
     desc: "Record daily stationery, maintenance, and utility expenses.",
     icon: Receipt,
-    accent: "bg-[#ebe6ff] text-[#221a58]",
   },
 ];
 
 export default function UserDeskHomePage() {
   return (
-    <div className="space-y-6 pt-2">
-      <div>
-        <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-extrabold text-[var(--color-ink)]">
-          Welcome to <span className="text-[#6f4df6]">Front Desk</span>
+    <div className="space-y-6 pt-1">
+      <div className="pb-4 border-b border-[var(--color-rule)]">
+        <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">
+          Staff Front Desk
         </h1>
-        <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-          Quick access to admissions, fee collection, and daily check-in/check-out attendance.
+        <p className="mt-1 text-sm text-[var(--color-muted)]">
+          Read and write access for daily admissions, serial fee receipts, expenses, and attendance.
         </p>
       </div>
 
@@ -65,13 +60,13 @@ export default function UserDeskHomePage() {
             <Link
               key={item.href}
               href={item.href}
-              className="glass-panel p-6 flex flex-col justify-between gap-5 no-underline hover:-translate-y-0.5 transition-transform"
+              className="sheet-surface p-6 flex flex-col justify-between gap-5 no-underline hover:border-[var(--color-accent)] transition-colors"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${item.accent}`}>
+                <div className="w-10 h-10 rounded-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center">
                   <Icon size={20} />
                 </div>
-                <span className="w-8 h-8 rounded-full border border-[var(--color-rule)] bg-white/80 flex items-center justify-center text-[var(--color-ink)]">
+                <span className="w-8 h-8 rounded-[8px] border border-[var(--color-rule)] bg-[var(--color-paper-2)] flex items-center justify-center text-[var(--color-ink)]">
                   <ArrowUpRight size={15} />
                 </span>
               </div>

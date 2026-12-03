@@ -355,12 +355,12 @@ export function ExpensesWorkspace({ canDelete = false }: { canDelete?: boolean }
 
       {drawerOpen && (
         <div
-          className="fixed inset-0 z-[var(--z-modal)] flex justify-end bg-black/40"
+          className="fixed inset-0 z-[var(--z-modal)] flex justify-end bg-[var(--color-scrim)]"
           role="dialog"
           aria-modal="true"
           aria-label="Add expense"
         >
-          <div className="w-full max-w-lg bg-white/90 backdrop-blur-2xl h-full overflow-y-auto rounded-l-[28px] border-l border-white p-6 sm:p-8 shadow-2xl">
+          <div className="w-full max-w-lg bg-[var(--color-paper)] h-full overflow-y-auto border-l border-[var(--color-rule)] p-6 sm:p-8 shadow-2xl">
             <div className="flex items-center justify-between pb-4 border-b border-[var(--color-rule)]">
               <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold">
                 Add expense

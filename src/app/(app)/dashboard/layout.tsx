@@ -1,8 +1,9 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { auth, normalizeRole } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
-export default async function AdminDashboardLayout({
+export default async function InstituteAdminLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -15,8 +16,16 @@ export default async function AdminDashboardLayout({
     redirect("/login");
   }
 
-  const role = (session.user as { role?: string }).role ?? "user";
-  if (role !== "admin") {
+  const dbUser = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { role: true },
+  });
+  const role = normalizeRole(dbUser?.role ?? (session.user as { role?: string }).role);
+
+  if (role === "SUPER_ADMIN") {
+    redirect("/super-admin");
+  }
+  if (role !== "INSTITUTE_ADMIN") {
     redirect("/unauthorized");
   }
 

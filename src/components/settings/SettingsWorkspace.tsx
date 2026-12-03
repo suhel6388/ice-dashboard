@@ -1,15 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { UserPlus } from "lucide-react";
-import { INSTITUTE_INFO } from "@/lib/constants";
+import { Building2, UserPlus } from "lucide-react";
 import { ErrorBanner, TableSkeleton } from "@/components/ui/DataState";
 
 interface StaffUser {
   id: string;
   name: string;
   email: string;
-  role: "admin" | "user";
+  role: "SUPER_ADMIN" | "INSTITUTE_ADMIN" | "STAFF";
   createdAt: string;
 }
 
@@ -18,60 +17,106 @@ export function SettingsWorkspace() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Institute settings form
+  const [instForm, setInstForm] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    address: "",
+    studentPrefix: "ICE",
+    receiptPrefix: "REC",
+  });
+  const [savingInst, setSavingInst] = useState(false);
+
+  // Create staff form
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"admin" | "user">("user");
-  const [saving, setSaving] = useState(false);
+  const [savingUser, setSavingUser] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const fetchUsers = useCallback(async () => {
+  const loadAll = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/users");
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Failed to load users.");
-      setUsers(json.users ?? []);
+      const [uRes, iRes] = await Promise.all([fetch("/api/users"), fetch("/api/institute")]);
+      const uJson = await uRes.json();
+      const iJson = await iRes.json();
+      if (!uRes.ok) throw new Error(uJson.error ?? "Failed to load staff users.");
+      if (!iRes.ok) throw new Error(iJson.error ?? "Failed to load institute settings.");
+
+      setUsers(uJson.users ?? []);
+      if (iJson.institute) {
+        setInstForm({
+          name: iJson.institute.name ?? "",
+          phone: iJson.institute.phone ?? "",
+          email: iJson.institute.email ?? "",
+          address: iJson.institute.address ?? "",
+          studentPrefix: iJson.institute.studentPrefix ?? "ICE",
+          receiptPrefix: iJson.institute.receiptPrefix ?? "REC",
+        });
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load staff accounts.");
+      setError(err instanceof Error ? err.message : "Failed to load settings.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+    loadAll();
+  }, [loadAll]);
 
-  async function handleCreateUser(e: React.FormEvent) {
+  async function handleSaveInstitute(e: React.FormEvent) {
     e.preventDefault();
-    setSaving(true);
+    setSavingInst(true);
+    setNotice(null);
+    setError(null);
+    try {
+      const res = await fetch("/api/institute", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(instForm),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Failed to save institute profile.");
+      setNotice("Institute receipt header and prefixes updated.");
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Save failed.");
+    } finally {
+      setSavingInst(false);
+    }
+  }
+
+  async function handleCreateStaff(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingUser(true);
     setNotice(null);
     setError(null);
     try {
       const res = await fetch("/api/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password, role }),
+        body: JSON.stringify({ name, email, password, role: "STAFF" }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Failed to create account.");
+      if (!res.ok) throw new Error(json.error ?? "Failed to create staff account.");
 
-      setNotice(`Created ${json.user.role} account for ${json.user.email}.`);
+      setNotice(`Created STAFF login for ${json.user.email}.`);
       setName("");
       setEmail("");
       setPassword("");
-      await fetchUsers();
+      await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create account.");
     } finally {
-      setSaving(false);
+      setSavingUser(false);
     }
   }
 
   async function handleToggleRole(user: StaffUser) {
-    const nextRole = user.role === "admin" ? "user" : "admin";
+    const nextRole = user.role === "INSTITUTE_ADMIN" ? "STAFF" : "INSTITUTE_ADMIN";
     try {
       const res = await fetch("/api/users", {
         method: "PATCH",
@@ -81,7 +126,7 @@ export function SettingsWorkspace() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Could not update role.");
       setNotice(`Updated ${user.email} to ${nextRole}.`);
-      await fetchUsers();
+      await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Role update failed.");
     }
@@ -89,118 +134,195 @@ export function SettingsWorkspace() {
 
   return (
     <div className="space-y-6">
-      <div className="pb-4 border-b-2 border-[var(--color-ink)]">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-[var(--color-ink)]">
+      <div className="pb-4 border-b border-[var(--color-rule)]">
+        <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">
           Institute Settings &amp; Staff Access
         </h1>
         <p className="mt-1 text-sm text-[var(--color-muted)]">
-          Manage administrator and front-desk Better Auth accounts and view centre details.
+          Configure receipt branding prefixes and manage your institute staff accounts (Read + Write only).
         </p>
       </div>
 
+      {notice && (
+        <div role="status" className="well-surface p-3 text-sm text-[var(--color-success)]">
+          {notice}
+        </div>
+      )}
+      {error && <ErrorBanner message={error} onRetry={loadAll} />}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 sheet-surface p-6">
-          <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold pb-3 border-b border-[var(--color-rule)]">
-            Create Staff or Admin Account
-          </h2>
+        <div className="lg:col-span-5 space-y-6">
+          <div className="sheet-surface p-6">
+            <h2 className="font-[family-name:var(--font-display)] text-lg font-bold pb-3 border-b border-[var(--color-rule)] flex items-center gap-2">
+              <Building2 size={18} />
+              <span>Institute Receipt Profile</span>
+            </h2>
 
-          <form onSubmit={handleCreateUser} className="mt-4 space-y-4">
-            <div>
-              <label htmlFor="u-name" className="block text-xs text-[var(--color-muted)] mb-1">
-                Full Name *
-              </label>
-              <input
-                id="u-name"
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="field-input"
-              />
-            </div>
+            <form onSubmit={handleSaveInstitute} className="mt-4 space-y-3">
+              <div>
+                <label htmlFor="i-name" className="block text-xs text-[var(--color-muted)] mb-1">
+                  Institute Name *
+                </label>
+                <input
+                  id="i-name"
+                  required
+                  value={instForm.name}
+                  onChange={(e) => setInstForm((p) => ({ ...p, name: e.target.value }))}
+                  className="field-input"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="i-phone" className="block text-xs text-[var(--color-muted)] mb-1">
+                    Phone *
+                  </label>
+                  <input
+                    id="i-phone"
+                    required
+                    value={instForm.phone}
+                    onChange={(e) => setInstForm((p) => ({ ...p, phone: e.target.value }))}
+                    className="field-input"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="i-email" className="block text-xs text-[var(--color-muted)] mb-1">
+                    Email
+                  </label>
+                  <input
+                    id="i-email"
+                    type="email"
+                    value={instForm.email}
+                    onChange={(e) => setInstForm((p) => ({ ...p, email: e.target.value }))}
+                    className="field-input"
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="i-addr" className="block text-xs text-[var(--color-muted)] mb-1">
+                  Receipt Address *
+                </label>
+                <input
+                  id="i-addr"
+                  required
+                  value={instForm.address}
+                  onChange={(e) => setInstForm((p) => ({ ...p, address: e.target.value }))}
+                  className="field-input"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="i-sp" className="block text-xs text-[var(--color-muted)] mb-1">
+                    Student ID Prefix
+                  </label>
+                  <input
+                    id="i-sp"
+                    required
+                    maxLength={8}
+                    value={instForm.studentPrefix}
+                    onChange={(e) =>
+                      setInstForm((p) => ({ ...p, studentPrefix: e.target.value.toUpperCase() }))
+                    }
+                    className="field-input font-[family-name:var(--font-outlier)]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="i-rp" className="block text-xs text-[var(--color-muted)] mb-1">
+                    Receipt Serial Prefix
+                  </label>
+                  <input
+                    id="i-rp"
+                    required
+                    maxLength={8}
+                    value={instForm.receiptPrefix}
+                    onChange={(e) =>
+                      setInstForm((p) => ({ ...p, receiptPrefix: e.target.value.toUpperCase() }))
+                    }
+                    className="field-input font-[family-name:var(--font-outlier)]"
+                  />
+                </div>
+              </div>
 
-            <div>
-              <label htmlFor="u-email" className="block text-xs text-[var(--color-muted)] mb-1">
-                Email Address *
-              </label>
-              <input
-                id="u-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="field-input"
-              />
-            </div>
+              <button type="submit" disabled={savingInst} className="btn-primary w-full">
+                {savingInst ? "Saving…" : "Save Institute Details"}
+              </button>
+            </form>
+          </div>
 
-            <div>
-              <label htmlFor="u-pass" className="block text-xs text-[var(--color-muted)] mb-1">
-                Temporary Password *
-              </label>
-              <input
-                id="u-pass"
-                type="password"
-                minLength={6}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="field-input"
-              />
-            </div>
+          <div className="sheet-surface p-6">
+            <h2 className="font-[family-name:var(--font-display)] text-lg font-bold pb-3 border-b border-[var(--color-rule)]">
+              Add Desk Staff Account
+            </h2>
 
-            <div>
-              <label htmlFor="u-role" className="block text-xs text-[var(--color-muted)] mb-1">
-                Role
-              </label>
-              <select
-                id="u-role"
-                value={role}
-                onChange={(e) => setRole(e.target.value as "admin" | "user")}
-                className="field-input"
-              >
-                <option value="user">Desk Staff (user)</option>
-                <option value="admin">Administrator (admin)</option>
-              </select>
-            </div>
+            <form onSubmit={handleCreateStaff} className="mt-4 space-y-3">
+              <div>
+                <label htmlFor="u-name" className="block text-xs text-[var(--color-muted)] mb-1">
+                  Full Name *
+                </label>
+                <input
+                  id="u-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="field-input"
+                />
+              </div>
 
-            <button type="submit" disabled={saving} className="btn-primary w-full">
-              <UserPlus size={16} />
-              <span>{saving ? "Creating…" : "Create account"}</span>
-            </button>
-          </form>
+              <div>
+                <label htmlFor="u-email" className="block text-xs text-[var(--color-muted)] mb-1">
+                  Email Address *
+                </label>
+                <input
+                  id="u-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="field-input"
+                />
+              </div>
 
-          {notice && (
-            <div role="status" className="mt-4 well-surface p-3 text-sm">
-              {notice}
-            </div>
-          )}
+              <div>
+                <label htmlFor="u-pass" className="block text-xs text-[var(--color-muted)] mb-1">
+                  Temporary Password *
+                </label>
+                <input
+                  id="u-pass"
+                  type="password"
+                  minLength={6}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="field-input"
+                />
+              </div>
 
-          <div className="mt-6 pt-4 border-t border-[var(--color-rule)] text-xs text-[var(--color-muted)] space-y-1">
-            <div className="font-[family-name:var(--font-display)] font-semibold text-sm text-[var(--color-ink)]">
-              {INSTITUTE_INFO.name}
-            </div>
-            <div>{INSTITUTE_INFO.addressLine1}</div>
-            <div>{INSTITUTE_INFO.addressLine2}</div>
-            <div className="font-[family-name:var(--font-outlier)]">
-              {INSTITUTE_INFO.phonePrimary} / {INSTITUTE_INFO.phoneAdmission}
-            </div>
+              <button type="submit" disabled={savingUser} className="btn-primary w-full">
+                <UserPlus size={16} />
+                <span>{savingUser ? "Creating…" : "Create Staff Login"}</span>
+              </button>
+            </form>
           </div>
         </div>
 
         <div className="lg:col-span-7">
           {loading ? (
             <TableSkeleton rows={4} cols={4} />
-          ) : error ? (
-            <ErrorBanner message={error} onRetry={fetchUsers} />
           ) : (
             <div className="sheet-surface overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b-2 border-[var(--color-rule-2)]">
-                    <th className="py-3 px-4 text-sm text-[var(--color-muted)] font-medium">Name</th>
-                    <th className="py-3 px-4 text-sm text-[var(--color-muted)] font-medium">Email</th>
-                    <th className="py-3 px-4 text-sm text-[var(--color-muted)] font-medium">Role</th>
-                    <th className="py-3 px-4 text-sm text-[var(--color-muted)] font-medium text-right">
+                  <tr className="border-b border-[var(--color-rule-2)]">
+                    <th className="py-3 px-4 text-xs text-[var(--color-muted)] font-semibold">
+                      Name
+                    </th>
+                    <th className="py-3 px-4 text-xs text-[var(--color-muted)] font-semibold">
+                      Email
+                    </th>
+                    <th className="py-3 px-4 text-xs text-[var(--color-muted)] font-semibold">
+                      Role
+                    </th>
+                    <th className="py-3 px-4 text-xs text-[var(--color-muted)] font-semibold text-right">
                       Access
                     </th>
                   </tr>
@@ -208,16 +330,14 @@ export function SettingsWorkspace() {
                 <tbody>
                   {users.map((u) => (
                     <tr key={u.id} className="border-t border-[var(--color-rule)]">
-                      <td className="py-3 px-4 font-[family-name:var(--font-display)] font-medium text-sm">
-                        {u.name}
-                      </td>
+                      <td className="py-3 px-4 font-semibold text-sm">{u.name}</td>
                       <td className="py-3 px-4 font-[family-name:var(--font-outlier)] text-xs">
                         {u.email}
                       </td>
-                      <td className="py-3 px-4 text-sm font-medium">
+                      <td className="py-3 px-4 text-xs font-semibold">
                         <span
                           className={
-                            u.role === "admin"
+                            u.role === "INSTITUTE_ADMIN"
                               ? "text-[var(--color-accent)]"
                               : "text-[var(--color-ink-2)]"
                           }
@@ -231,7 +351,7 @@ export function SettingsWorkspace() {
                           onClick={() => handleToggleRole(u)}
                           className="btn-quiet min-h-[32px] px-3 text-xs"
                         >
-                          Make {u.role === "admin" ? "user" : "admin"}
+                          Switch to {u.role === "INSTITUTE_ADMIN" ? "STAFF" : "INSTITUTE_ADMIN"}
                         </button>
                       </td>
                     </tr>

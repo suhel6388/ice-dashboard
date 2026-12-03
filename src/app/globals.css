@@ -2,64 +2,46 @@
 @import "./tokens.css";
 @import "./base.css" layer(base);
 
-/* Glassmorphism Surfaces & Rounded Controls */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.74);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 26px;
+/* Surface Primitives */
+.glass-panel,
+.sheet-surface {
+  background: var(--color-plate-solid);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
 
 .glass-panel-dark {
-  background: linear-gradient(160deg, #241b5c 0%, #191246 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 26px;
-  color: #ffffff;
-  box-shadow: 0 18px 40px -10px rgba(25, 18, 70, 0.35);
+  background: var(--color-midnight);
+  border: 1px solid var(--color-rule-2);
+  border-radius: var(--radius-card);
+  color: var(--color-accent-ink);
 }
 
 .glass-pill {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  border-radius: 9999px;
-  box-shadow: 0 6px 20px rgba(34, 26, 88, 0.05);
-}
-
-/* Unified App Primitives (used across all dashboard & workspace views) */
-.sheet-surface {
-  background: rgba(255, 255, 255, 0.76);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 24px;
-  box-shadow: var(--shadow-card);
+  background: var(--color-plate-solid);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
 }
 
 .well-surface {
-  background: rgba(244, 241, 252, 0.78);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(111, 77, 246, 0.12);
-  border-radius: 18px;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule);
+  border-radius: 12px;
 }
 
+/* Action Controls */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 0 20px;
+  min-height: 40px;
+  padding: 0 18px;
   border: 1px solid transparent;
-  border-radius: 9999px;
-  background: linear-gradient(135deg, #241b5c 0%, #3d2c9d 100%);
-  color: #ffffff;
+  border-radius: 10px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
   font-family: var(--font-body);
   font-weight: 600;
   font-size: var(--text-sm);
@@ -67,18 +49,15 @@
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 8px 20px -6px rgba(36, 27, 92, 0.45);
-  transition: transform 150ms var(--ease-out), box-shadow 180ms var(--ease-out), filter 180ms var(--ease-out);
+  transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
 }
 
 .btn-primary:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 12px 24px -6px rgba(111, 77, 246, 0.45);
-  transform: translateY(-1px);
+  background: var(--color-accent-2);
 }
 
 .btn-primary:active {
-  transform: translateY(0);
+  transform: translateY(1px);
 }
 
 .btn-primary:disabled,
@@ -93,23 +72,21 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 0 20px;
+  min-height: 40px;
+  padding: 0 18px;
   border: 1px solid transparent;
-  border-radius: 9999px;
-  background: linear-gradient(135deg, #7c5cfc 0%, #5b38e6 100%);
-  color: #ffffff;
+  border-radius: 10px;
+  background: var(--color-ink);
+  color: var(--color-paper);
   font-weight: 600;
   font-size: var(--text-sm);
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 8px 20px -6px rgba(111, 77, 246, 0.5);
-  transition: transform 150ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
 }
 
 .btn-violet:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 12px 26px -6px rgba(111, 77, 246, 0.55);
+  opacity: 0.9;
 }
 
 .btn-quiet {
@@ -117,12 +94,11 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 0 18px;
-  border: 1px solid rgba(34, 26, 88, 0.14);
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(12px);
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--color-rule-2);
+  border-radius: 10px;
+  background: var(--color-plate-solid);
   color: var(--color-ink);
   font-family: var(--font-body);
   font-weight: 500;
@@ -131,16 +107,16 @@
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
 }
 
 .btn-quiet:hover {
-  background: #ffffff;
-  border-color: rgba(111, 77, 246, 0.35);
+  background: var(--color-paper-2);
+  border-color: var(--color-accent);
 }
 
 .btn-quiet:active {
-  transform: translateY(0);
+  transform: translateY(1px);
 }
 
 .btn-quiet:disabled,
@@ -151,17 +127,17 @@
 
 .field-input {
   width: 100%;
-  min-height: 42px;
-  padding: 8px 14px;
-  border: 1px solid rgba(34, 26, 88, 0.16);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.85);
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-rule-2);
+  border-radius: 10px;
+  background: var(--color-plate-solid);
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: var(--text-sm);
   outline: 2px solid transparent;
   outline-offset: -2px;
-  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+  transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
 }
 
 .field-input::placeholder {
@@ -169,14 +145,12 @@
 }
 
 .field-input:hover {
-  background: #ffffff;
-  border-color: rgba(111, 77, 246, 0.35);
+  border-color: var(--color-ink-2);
 }
 
 .field-input:focus-visible {
-  background: #ffffff;
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(111, 77, 246, 0.16);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 
 .field-input[aria-invalid="true"] {
@@ -188,12 +162,11 @@
   cursor: not-allowed;
 }
 
-/* Subtle striped track like Project Time bar */
 .striped-track {
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(34, 26, 88, 0.05),
-    rgba(34, 26, 88, 0.05) 5px,
+    var(--color-paper-3),
+    var(--color-paper-3) 5px,
     transparent 5px,
     transparent 10px
   );
