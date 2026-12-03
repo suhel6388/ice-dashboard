@@ -335,7 +335,7 @@ export function StudentsWorkspace({
           <div className="relative">
             <Search
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] pointer-events-none"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-muted)] pointer-events-none"
             />
             <input
               id="student-search"
@@ -343,7 +343,7 @@ export function StudentsWorkspace({
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="ICE20261 or student name"
-              className="field-input pl-9"
+              className="field-input pl-11"
             />
           </div>
         </div>

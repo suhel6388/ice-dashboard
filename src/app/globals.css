@@ -114,18 +114,20 @@
   cursor: not-allowed;
 }
 
-/* Inputs & Selects */
-.field-input {
-  width: 100%;
-  min-height: 42px;
-  padding: var(--space-xs) var(--space-sm);
-  border: 1px solid var(--color-rule);
-  border-radius: 11px;
-  background: var(--color-paper-2);
-  color: var(--color-ink);
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+/* Inputs & Selects (layered so Tailwind pl-* utilities override default horizontal padding) */
+@layer components {
+  .field-input {
+    width: 100%;
+    min-height: 42px;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-rule);
+    border-radius: 11px;
+    background: var(--color-paper-2);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+  }
 }
 
 .field-input::placeholder {
