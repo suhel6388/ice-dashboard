@@ -188,9 +188,7 @@ export function HeroLaptopStage() {
                     <div className="hidden sm:flex sm:col-span-3 flex-col justify-between bg-[#FFFFFF] border-r border-[#E2E8F0] p-3">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 px-2 pb-3 mb-2 border-b border-[#E2E8F0]">
-                          <span className="w-6 h-6 rounded-[6px] bg-gradient-to-br from-[#6366F1] to-[#7C5CFC] text-white flex items-center justify-center text-[10px] font-bold">
-                            IM
-                          </span>
+                          <BrandLogo size={26} />
                           <span className="font-bold text-[11px] truncate text-[#0F172A]">
                             Institute Manager
                           </span>

@@ -30,6 +30,7 @@ import {
 import { signOut } from "@/lib/auth-client";
 import type { AppRole } from "@/lib/auth";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { formatDateISO, formatINR } from "@/lib/constants";
 
 interface AppShellProps {
@@ -256,10 +257,8 @@ export function AppShell({ user, children }: AppShellProps) {
         }`}
       >
         <div className="h-16 px-4 flex items-center justify-between border-b border-[var(--color-rule)]">
-          <Link href={homeHref} className="flex items-center gap-3 no-underline min-w-0">
-            <span className="w-9 h-9 rounded-[10px] bg-[var(--color-accent)] text-[var(--color-accent-ink)] flex items-center justify-center font-bold text-sm shrink-0">
-              IM
-            </span>
+          <Link href={homeHref} className="flex items-center gap-2.5 no-underline min-w-0">
+            <BrandLogo size={36} />
             {!collapsed && (
               <div className="min-w-0">
                 <div className="font-[family-name:var(--font-display)] font-bold text-sm leading-tight truncate text-[var(--color-ink)]">
@@ -337,9 +336,7 @@ export function AppShell({ user, children }: AppShellProps) {
           <div className="w-[272px] max-w-[85vw] bg-[var(--color-sidebar)] border-r border-[var(--color-rule)] h-full flex flex-col">
             <div className="h-16 px-4 flex items-center justify-between border-b border-[var(--color-rule)]">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-8 h-8 rounded-[9px] bg-[var(--color-accent)] text-[var(--color-accent-ink)] flex items-center justify-center font-bold text-xs shrink-0">
-                  IM
-                </span>
+                <BrandLogo size={32} />
                 <span className="font-bold text-sm truncate">
                   {user.instituteName || "Institute Manager"}
                 </span>

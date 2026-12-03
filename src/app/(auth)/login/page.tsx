@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { authClient, signIn } from "@/lib/auth-client";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 type LoginRoleOption = "INSTITUTE_ADMIN" | "STAFF" | "SUPER_ADMIN";
 
@@ -80,9 +81,7 @@ function LoginForm() {
       <header className="border-b border-[var(--color-rule)] bg-[var(--color-paper)] px-4 sm:px-6">
         <div className="container flex items-center justify-between min-h-[64px]">
           <Link href="/" className="flex items-center gap-2.5 no-underline">
-            <span className="w-8 h-8 rounded-[9px] bg-[var(--color-accent)] text-[var(--color-accent-ink)] flex items-center justify-center font-bold text-xs">
-              IM
-            </span>
+            <BrandLogo size={36} />
             <span className="font-[family-name:var(--font-display)] font-bold text-base text-[var(--color-ink)]">
               Institute Manager
             </span>
