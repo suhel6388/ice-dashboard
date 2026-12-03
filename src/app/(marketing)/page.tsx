@@ -25,6 +25,7 @@ import { BrandLogo } from "@/components/ui/BrandLogo";
 import { SubscriptionPricing } from "@/components/landing/SubscriptionPricing";
 import { ContactInquiryForm } from "@/components/landing/ContactInquiryForm";
 import { HeroLaptopStage } from "@/components/landing/HeroLaptopStage";
+import { LandingNav } from "@/components/landing/LandingNav";
 import {
   AnimatedSectionBand,
   InteractiveFeatureCard,
@@ -114,23 +115,7 @@ export default function LandingPage() {
             </span>
           </Link>
 
-          <nav aria-label="Primary" className="hidden lg:flex im-pill-nav">
-            <a href="#home" className="im-nav-link im-nav-link--active">
-              Home
-            </a>
-            <a href="#features" className="im-nav-link">
-              Features
-            </a>
-            <a href="#pricing" className="im-nav-link">
-              Pricing
-            </a>
-            <a href="#about" className="im-nav-link">
-              About
-            </a>
-            <a href="#contact" className="im-nav-link">
-              Contact
-            </a>
-          </nav>
+          <LandingNav />
 
           <div className="flex items-center gap-2.5 shrink-0">
             <ThemeToggle />
