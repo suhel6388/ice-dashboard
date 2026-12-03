@@ -84,8 +84,8 @@ export function HeroLaptopStage() {
               in one fast cloud dashboard.
             </p>
 
-            <div className="flex flex-col min-[420px]:flex-row flex-wrap items-stretch min-[420px]:items-center gap-3 sm:gap-3.5 pt-1">
-              <a href="#pricing" className="btn-primary min-h-[46px] sm:min-h-[48px] px-6 text-sm">
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5 pt-1">
+              <a href="#pricing" className="btn-primary min-h-[48px] px-6 text-sm w-full sm:w-auto">
                 <span>Explore Plans</span>
                 <ArrowRight size={16} />
               </a>
@@ -93,7 +93,7 @@ export function HeroLaptopStage() {
               <button
                 type="button"
                 onClick={() => setDemoOpen(true)}
-                className="btn-quiet min-h-[46px] sm:min-h-[48px] px-6 text-sm"
+                className="btn-quiet min-h-[48px] px-6 text-sm w-full sm:w-auto"
               >
                 <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center">
                   <Play size={10} fill="currentColor" />
@@ -102,7 +102,7 @@ export function HeroLaptopStage() {
               </button>
             </div>
 
-            <div className="pt-3 flex flex-wrap items-center gap-3 text-xs text-[var(--color-ink-2)]">
+            <div className="pt-3 flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3 text-xs text-[var(--color-ink-2)]">
               <div className="flex items-center -space-x-2">
                 {["SA", "IA", "ST"].map((tag, i) => (
                   <span
