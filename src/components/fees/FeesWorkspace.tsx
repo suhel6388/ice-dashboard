@@ -6,7 +6,7 @@ import { Plus, Download, Printer, Search, X } from "lucide-react";
 import * as XLSX from "xlsx";
 import { PAYMENT_MODES, formatDateISO, formatINR } from "@/lib/constants";
 import { EmptyState, ErrorBanner, TableSkeleton } from "@/components/ui/DataState";
-import { openReceiptPdf } from "@/components/pdf/PdfGenerators";
+import { openReceiptPdf, type InstitutePdfMeta } from "@/components/pdf/PdfGenerators";
 import { BreakdownPieChart } from "@/components/charts/DashboardCharts";
 
 interface FeeRecord {

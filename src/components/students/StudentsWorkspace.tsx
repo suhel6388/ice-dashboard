@@ -51,7 +51,13 @@ const EMPTY_FORM = {
   noOfInstallment: "6",
 };
 
-export function StudentsWorkspace({ canDelete = false }: { canDelete?: boolean }) {
+export function StudentsWorkspace({
+  canEdit = true,
+  canDelete = false,
+}: {
+  canEdit?: boolean;
+  canDelete?: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
