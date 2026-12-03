@@ -13,6 +13,9 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: process.env.DATABASE_URL ?? "postgresql://admin:123@localhost:5432/ice_dashboard?schema=public",
+    url:
+      process.env.DIRECT_URL ??
+      process.env.DATABASE_URL ??
+      "postgresql://admin:123@localhost:5432/ice_dashboard?schema=public",
   },
 });
