@@ -105,27 +105,29 @@ const ARCHITECTURE_STATS = [
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]">
-      {/* 1. Sticky Obsidian Header with Frosted Pill Nav (Matches Screenshot) */}
+      {/* 1. Sticky Floating Pill/Card Header */}
       <header className="im-header">
-        <div className="container flex items-center justify-between gap-3 sm:gap-4">
-          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 no-underline shrink-0 min-w-0">
-            <BrandLogo size={34} className="sm:w-[38px] sm:h-[38px]" />
-            <span className="font-[family-name:var(--font-display)] font-bold text-sm sm:text-base text-[var(--color-ink)] truncate">
-              Institute Manager
-            </span>
-          </Link>
-
-          <LandingNav />
-
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 ml-auto lg:ml-0">
-            <ThemeToggle />
-            <Link href="/login" className="hidden md:inline-flex btn-quiet min-h-[38px] px-3.5 xl:px-4 text-xs">
-              Log In
+        <div className="container">
+          <div className="im-header-bar flex items-center justify-between gap-3 sm:gap-4">
+            <Link href="/" className="flex items-center gap-2 sm:gap-2.5 no-underline shrink-0 min-w-0">
+              <BrandLogo size={34} className="sm:w-[38px] sm:h-[38px]" />
+              <span className="font-[family-name:var(--font-display)] font-bold text-sm sm:text-base text-[var(--color-ink)] truncate">
+                Institute Manager
+              </span>
             </Link>
-            <a href="#pricing" className="hidden sm:inline-flex btn-primary min-h-[38px] px-3.5 xl:px-4 text-xs sm:text-sm">
-              <span>View Plans</span>
-              <ArrowRight size={15} />
-            </a>
+
+            <LandingNav />
+
+            <div className="hidden md:flex items-center gap-2 lg:gap-2.5 shrink-0">
+              <ThemeToggle />
+              <Link href="/login" className="inline-flex btn-quiet min-h-[38px] px-3 lg:px-4 text-xs">
+                Log In
+              </Link>
+              <a href="#pricing" className="btn-primary min-h-[38px] px-3 lg:px-4 text-xs lg:text-sm">
+                <span>View Plans</span>
+                <ArrowRight size={15} />
+              </a>
+            </div>
           </div>
         </div>
       </header>

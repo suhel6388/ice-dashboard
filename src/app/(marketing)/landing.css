@@ -1,20 +1,97 @@
 .im-header {
   position: sticky;
-  top: 0;
+  top: 12px;
   z-index: var(--z-sticky-nav);
-  border-bottom: 1px solid var(--color-rule);
-  background: rgba(7, 8, 20, 0.82);
+  pointer-events: none;
+}
+
+.im-header-bar {
+  pointer-events: auto;
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid var(--color-rule);
+  background: rgba(7, 8, 20, 0.84);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  padding-block: 14px;
+  padding: 10px 14px;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
 }
 
-:root[data-mode="light"] .im-header {
-  background: rgba(252, 253, 255, 0.88);
+:root[data-mode="light"] .im-header-bar {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(99, 102, 241, 0.16);
+  box-shadow: 0 10px 30px -12px rgba(18, 21, 42, 0.14);
 }
 
+/* Tablet (md to just below lg): keep every desktop control visible while
+   tightening density so the full header fits at 768px without overflow. */
+@media (min-width: 48rem) and (max-width: 63.9375rem) {
+  .im-header-bar {
+    gap: 8px;
+  }
+
+  .im-header-bar > a {
+    gap: 6px;
+  }
+
+  .im-header-bar > a > span {
+    font-size: 0.875rem;
+  }
+
+  .im-header-bar > a > svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .im-header-bar > nav {
+    gap: 2px;
+    padding: 4px;
+  }
+
+  .im-header-bar > nav a {
+    padding-inline: 8px;
+  }
+
+  .im-header-bar > div {
+    gap: 4px;
+  }
+
+  .im-header-bar > div > * {
+    padding-inline: 10px;
+  }
+}
+
+/* Desktop (md and above): preserve original full-width sticky header */
+@media (min-width: 48rem) {
+  .im-header {
+    top: 0;
+    pointer-events: auto;
+    border-bottom: 1px solid var(--color-rule);
+    background: rgba(7, 8, 20, 0.82);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding-block: 14px;
+  }
+
+  :root[data-mode="light"] .im-header {
+    background: rgba(252, 253, 255, 0.88);
+  }
+
+  .im-header-bar,
+  :root[data-mode="light"] .im-header-bar {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding: 0;
+    box-shadow: none;
+  }
+}
+
+/* Display is controlled by the responsive utilities on the nav element.
+   Do not set `display` here: unlayered CSS overrides Tailwind's `hidden`. */
 .im-pill-nav {
-  display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 5px;
@@ -102,9 +179,6 @@
 }
 
 @media (max-width: 60rem) {
-  .im-header {
-    padding-block: 10px;
-  }
   .im-band {
     padding-block: var(--section-gap);
   }
