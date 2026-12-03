@@ -7,11 +7,17 @@ import {
   CalendarClock,
   ChevronRight,
   Clock,
+  Github,
+  Globe,
   Layers,
+  Linkedin,
+  Mail,
+  Phone,
   Receipt,
   ShieldCheck,
   Users,
   Wallet,
+  Youtube,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { SubscriptionPricing } from "@/components/landing/SubscriptionPricing";
@@ -357,20 +363,126 @@ export default function LandingPage() {
         </section>
       </main>
 
-      {/* Dark SaaS Footer Strip */}
+      {/* Dark SaaS Footer with Social Links */}
       <footer className="im-footer">
-        <div className="container flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--color-muted)]">
-          <div className="flex items-center gap-2.5">
-            <span className="w-6 h-6 rounded-[6px] bg-[var(--color-accent)] text-[var(--color-accent-ink)] flex items-center justify-center font-bold text-[10px]">
-              IM
-            </span>
-            <span className="font-semibold text-[var(--color-ink)]">Institute Manager</span>
+        <div className="container space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            <div className="md:col-span-5 space-y-3">
+              <Link href="/" className="inline-flex items-center gap-2.5 no-underline">
+                <span className="w-8 h-8 rounded-[9px] bg-[var(--color-accent)] text-[var(--color-accent-ink)] flex items-center justify-center font-bold text-xs">
+                  IM
+                </span>
+                <span className="font-[family-name:var(--font-display)] font-bold text-base text-[var(--color-ink)]">
+                  Institute Manager
+                </span>
+              </Link>
+              <p className="text-xs text-[var(--color-muted)] max-w-[42ch] leading-relaxed">
+                Multi-tenant SaaS operations platform built for coaching centres and computer training institutes.
+              </p>
+              <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-[var(--color-ink-2)]">
+                <a
+                  href="tel:+916388939189"
+                  className="inline-flex items-center gap-1.5 no-underline hover:text-[var(--color-accent)] transition-colors"
+                >
+                  <Phone size={13} />
+                  <span>+91 63889 39189</span>
+                </a>
+                <a
+                  href="mailto:suhelali72786@gmail.com"
+                  className="inline-flex items-center gap-1.5 no-underline hover:text-[var(--color-accent)] transition-colors"
+                >
+                  <Mail size={13} />
+                  <span>suhelali72786@gmail.com</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="md:col-span-4 space-y-2.5">
+              <div className="text-xs font-semibold text-[var(--color-ink)]">Navigation</div>
+              <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-y-2 gap-x-4 text-xs">
+                <a
+                  href="#capabilities"
+                  className="text-[var(--color-muted)] hover:text-[var(--color-accent)] no-underline transition-colors"
+                >
+                  Capabilities
+                </a>
+                <a
+                  href="#pricing"
+                  className="text-[var(--color-muted)] hover:text-[var(--color-accent)] no-underline transition-colors"
+                >
+                  Subscription Plans
+                </a>
+                <a
+                  href="#questions"
+                  className="text-[var(--color-muted)] hover:text-[var(--color-accent)] no-underline transition-colors"
+                >
+                  Common Questions
+                </a>
+                <Link
+                  href="/login"
+                  className="text-[var(--color-muted)] hover:text-[var(--color-accent)] no-underline transition-colors"
+                >
+                  Portal Login
+                </Link>
+              </nav>
+            </div>
+
+            <div className="md:col-span-3 space-y-3">
+              <div className="text-xs font-semibold text-[var(--color-ink)]">Connect</div>
+              <div className="flex flex-wrap items-center gap-2" role="list" aria-label="Social links">
+                <a
+                  role="listitem"
+                  href="https://github.com/suhel6388/ice-dashboard"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="GitHub repository"
+                  className="im-social-btn"
+                >
+                  <Github size={16} />
+                </a>
+                <a
+                  role="listitem"
+                  href="https://www.linkedin.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn profile"
+                  className="im-social-btn"
+                >
+                  <Linkedin size={16} />
+                </a>
+                <a
+                  role="listitem"
+                  href="https://www.youtube.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="YouTube channel"
+                  className="im-social-btn"
+                >
+                  <Youtube size={16} />
+                </a>
+                <a
+                  role="listitem"
+                  href="mailto:suhelali72786@gmail.com"
+                  aria-label="Email support"
+                  className="im-social-btn"
+                >
+                  <Mail size={16} />
+                </a>
+                <Link
+                  role="listitem"
+                  href="/login"
+                  aria-label="Web portal"
+                  className="im-social-btn"
+                >
+                  <Globe size={16} />
+                </Link>
+              </div>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-6">
-            <span>Multi-Tenant Operations Platform</span>
-            <Link href="/login" className="text-[var(--color-ink-2)] hover:text-[var(--color-accent)] no-underline">
-              Portal Access
-            </Link>
+
+          <div className="pt-5 border-t border-[var(--color-rule)] flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--color-muted)]">
+            <span>Institute Manager Multi-Tenant Operations Platform</span>
+            <span>Sequential Fee Receipts and Role-Based Access</span>
           </div>
         </div>
       </footer>
