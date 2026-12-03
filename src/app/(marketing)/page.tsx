@@ -21,6 +21,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { SubscriptionPricing } from "@/components/landing/SubscriptionPricing";
 import { ContactInquiryForm } from "@/components/landing/ContactInquiryForm";
 import { HeroLaptopStage } from "@/components/landing/HeroLaptopStage";
@@ -107,9 +108,7 @@ export default function LandingPage() {
       <header className="im-header">
         <div className="container flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 no-underline shrink-0">
-            <span className="w-9 h-9 rounded-[11px] bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] text-white flex items-center justify-center font-bold text-xs shadow-[0_4px_16px_rgba(124,92,252,0.45)]">
-              IM
-            </span>
+            <BrandLogo size={38} />
             <span className="font-[family-name:var(--font-display)] font-bold text-base text-[var(--color-ink)]">
               Institute Manager
             </span>
@@ -403,9 +402,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-4 space-y-3">
               <Link href="/" className="inline-flex items-center gap-2.5 no-underline">
-                <span className="w-8 h-8 rounded-[9px] bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] text-white flex items-center justify-center font-bold text-xs">
-                  IM
-                </span>
+                <BrandLogo size={34} />
                 <span className="font-[family-name:var(--font-display)] font-bold text-base text-[var(--color-ink)]">
                   Institute Manager
                 </span>
