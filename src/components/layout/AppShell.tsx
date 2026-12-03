@@ -441,7 +441,7 @@ export function AppShell({ user, children }: AppShellProps) {
             <form onSubmit={handleGlobalSearch} className="hidden md:flex items-center relative">
               <Search
                 size={15}
-                className="absolute left-3 text-[var(--color-muted)] pointer-events-none"
+                className="absolute left-3.5 text-[var(--color-muted)] pointer-events-none"
               />
               <input
                 type="search"
@@ -449,7 +449,7 @@ export function AppShell({ user, children }: AppShellProps) {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search student ID or name..."
                 aria-label="Global student search"
-                className="h-9 w-56 lg:w-64 pl-9 pr-3 rounded-[10px] border border-[var(--color-rule)] bg-[var(--color-paper-2)] text-xs text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+                className="h-9 w-56 lg:w-64 pl-10 pr-3 rounded-[10px] border border-[var(--color-rule)] bg-[var(--color-paper-2)] text-xs text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
               />
             </form>
 

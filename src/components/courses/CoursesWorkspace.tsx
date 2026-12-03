@@ -122,14 +122,14 @@ export function CoursesWorkspace({
         <div className="relative flex-1 max-w-md">
           <Search
             size={15}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] pointer-events-none"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-muted)] pointer-events-none"
           />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter courses by code, title, or syllabus..."
-            className="field-input pl-9"
+            className="field-input pl-11"
           />
         </div>
       </div>
