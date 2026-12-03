@@ -35,21 +35,26 @@ function getDateFilter(range?: string): Prisma.DateTimeFilter | undefined {
 }
 
 export async function generateNextReceiptNo(
+  instituteId: string,
   tx: Prisma.TransactionClient | typeof prisma = prisma
 ): Promise<bigint> {
   const agg = await tx.addFee.aggregate({
+    where: { instituteId },
     _max: { receiptNo: true },
   });
-  const currentMax = agg._max.receiptNo ?? BigInt(1000);
+  const currentMax = agg._max.receiptNo ?? BigInt(0);
   return currentMax + BigInt(1);
 }
 
-export async function listFees(params: {
-  search?: string;
-  range?: string;
-  page?: number;
-  pageSize?: number;
-}) {
+export async function listFees(
+  instituteId: string,
+  params: {
+    search?: string;
+    range?: string;
+    page?: number;
+    pageSize?: number;
+  }
+) {
   const page = Math.max(1, params.page ?? 1);
   const pageSize = Math.min(100, Math.max(1, params.pageSize ?? 12));
   const search = params.search?.trim();
@@ -58,6 +63,7 @@ export async function listFees(params: {
   const numericSearch = search && /^\d+$/.test(search) ? BigInt(search) : null;
 
   const where: Prisma.AddFeeWhereInput = {
+    instituteId,
     ...(dateFilter ? { date: dateFilter } : {}),
     ...(search
       ? {
@@ -76,11 +82,11 @@ export async function listFees(params: {
   const startOfWeek = new Date(startOfToday);
   startOfWeek.setUTCDate(startOfWeek.getUTCDate() - 6);
 
-  const [total, records, allFiltered, todayAgg, weekAgg] = await Promise.all([
+  const [total, records, allFiltered, todayAgg, weekAgg, institute] = await Promise.all([
     prisma.addFee.count({ where }),
     prisma.addFee.findMany({
       where,
-      orderBy: [{ date: "desc" }, { id: "desc" }],
+      orderBy: [{ receiptNo: "desc" }, { id: "desc" }],
       skip: (page - 1) * pageSize,
       take: pageSize,
     }),
@@ -89,12 +95,16 @@ export async function listFees(params: {
       select: { feeAmt: true, course: true, paymentMode: true },
     }),
     prisma.addFee.aggregate({
-      where: { date: { gte: startOfToday } },
+      where: { instituteId, date: { gte: startOfToday } },
       _sum: { feeAmt: true },
     }),
     prisma.addFee.aggregate({
-      where: { date: { gte: startOfWeek } },
+      where: { instituteId, date: { gte: startOfWeek } },
       _sum: { feeAmt: true },
+    }),
+    prisma.institute.findUnique({
+      where: { id: instituteId },
+      select: { name: true, phone: true, address: true, receiptPrefix: true },
     }),
   ]);
 
@@ -112,6 +122,7 @@ export async function listFees(params: {
 
   return {
     records,
+    institute,
     total,
     page,
     pageSize,
@@ -127,36 +138,30 @@ export async function listFees(params: {
   };
 }
 
-export async function collectFee(input: CreateFeeInput) {
+export async function collectFee(instituteId: string, input: CreateFeeInput) {
   return prisma.$transaction(async (tx) => {
     const student = await tx.registerStudent.findUnique({
-      where: { studentId: input.studentId },
+      where: {
+        instituteId_studentId: {
+          instituteId,
+          studentId: input.studentId.trim().toUpperCase(),
+        },
+      },
     });
 
     if (!student) {
-      const err = new Error(`Student ID ${input.studentId} not found.`);
+      const err = new Error(`Student ID ${input.studentId} not found in your institute.`);
       (err as Error & { status?: number }).status = 404;
       throw err;
     }
 
-    const receiptNo = input.receiptNo
-      ? BigInt(input.receiptNo)
-      : await generateNextReceiptNo(tx);
-
-    const duplicateReceipt = await tx.addFee.findUnique({
-      where: { receiptNo },
-      select: { id: true },
-    });
-    if (duplicateReceipt) {
-      const err = new Error(`Receipt No ${receiptNo.toString()} already exists.`);
-      (err as Error & { status?: number }).status = 409;
-      throw err;
-    }
-
+    // Serial auto-generated receipt number per institute
+    const receiptNo = await generateNextReceiptNo(instituteId, tx);
     const feeDate = new Date(`${input.date}T00:00:00.000Z`);
 
     const fee = await tx.addFee.create({
       data: {
+        instituteId,
         studentId: student.studentId,
         sName: student.sName,
         fName: student.fName,
@@ -173,13 +178,13 @@ export async function collectFee(input: CreateFeeInput) {
     const newDepositFee = Number(student.depositFee) + Number(input.feeAmt);
 
     const updatedStudent = await tx.registerStudent.update({
-      where: { studentId: student.studentId },
+      where: { id: student.id },
       data: { depositFee: newDepositFee },
     });
 
-    // FIFO Installment Settlement
+    // FIFO Installment Settlement scoped to instituteId
     const installments = await tx.installment.findMany({
-      where: { studentId: student.studentId },
+      where: { instituteId, studentId: student.studentId },
       orderBy: [{ installmentNo: "asc" }, { srNo: "asc" }],
     });
 
@@ -203,11 +208,16 @@ export async function collectFee(input: CreateFeeInput) {
     }
 
     const dueAmount = Math.max(0, Number(updatedStudent.courseFee) - newDepositFee);
+    const institute = await tx.institute.findUnique({
+      where: { id: instituteId },
+      select: { name: true, phone: true, address: true, receiptPrefix: true },
+    });
 
     return {
       fee,
       student: updatedStudent,
       dueAmount,
+      institute,
     };
   });
 }

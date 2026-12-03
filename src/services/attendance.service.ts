@@ -16,14 +16,17 @@ function parseAttendanceDate(dateStr?: string): Date {
   return new Date(`${iso}T00:00:00.000Z`);
 }
 
-export async function checkInStudent(input: CheckInInput & { markedById?: string }) {
+export async function checkInStudent(
+  instituteId: string,
+  input: CheckInInput & { markedById?: string }
+) {
   const studentId = input.studentId.trim().toUpperCase();
   const student = await prisma.registerStudent.findUnique({
-    where: { studentId },
+    where: { instituteId_studentId: { instituteId, studentId } },
   });
 
   if (!student) {
-    const err = new Error(`Student ID ${studentId} not found.`);
+    const err = new Error(`Student ID ${studentId} not found in this institute.`);
     (err as Error & { status?: number }).status = 404;
     throw err;
   }
@@ -32,6 +35,7 @@ export async function checkInStudent(input: CheckInInput & { markedById?: string
 
   const openSession = await prisma.studentAttendance.findFirst({
     where: {
+      instituteId,
       studentId,
       attendanceDate,
       checkOutAt: null,
@@ -46,8 +50,9 @@ export async function checkInStudent(input: CheckInInput & { markedById?: string
     throw err;
   }
 
-  const record = await prisma.studentAttendance.create({
+  return prisma.studentAttendance.create({
     data: {
+      instituteId,
       studentId,
       attendanceDate,
       checkInAt: new Date(),
@@ -62,16 +67,15 @@ export async function checkInStudent(input: CheckInInput & { markedById?: string
       },
     },
   });
-
-  return record;
 }
 
-export async function checkOutStudent(input: CheckOutInput) {
+export async function checkOutStudent(instituteId: string, input: CheckOutInput) {
   const studentId = input.studentId.trim().toUpperCase();
   const attendanceDate = parseAttendanceDate(input.date);
 
   const openSession = await prisma.studentAttendance.findFirst({
     where: {
+      instituteId,
       studentId,
       attendanceDate,
       checkOutAt: null,
@@ -85,7 +89,9 @@ export async function checkOutStudent(input: CheckOutInput) {
   });
 
   if (!openSession) {
-    const err = new Error(`No active check-in found for ${studentId} on ${attendanceDate.toISOString().slice(0, 10)}.`);
+    const err = new Error(
+      `No active check-in found for ${studentId} on ${attendanceDate.toISOString().slice(0, 10)}.`
+    );
     (err as Error & { status?: number }).status = 404;
     throw err;
   }
@@ -96,7 +102,7 @@ export async function checkOutStudent(input: CheckOutInput) {
     Math.round((now.getTime() - openSession.checkInAt.getTime()) / 60000)
   );
 
-  const updated = await prisma.studentAttendance.update({
+  return prisma.studentAttendance.update({
     where: { id: openSession.id },
     data: {
       checkOutAt: now,
@@ -109,23 +115,27 @@ export async function checkOutStudent(input: CheckOutInput) {
       },
     },
   });
-
-  return updated;
 }
 
-export async function listAttendance(params: {
-  date?: string;
-  studentId?: string;
-  course?: string;
-  status?: string;
-  state?: "all" | "checked_in" | "checked_out";
-  search?: string;
-}) {
+export async function listAttendance(
+  instituteId: string,
+  params: {
+    date?: string;
+    studentId?: string;
+    course?: string;
+    status?: string;
+    state?: "all" | "checked_in" | "checked_out";
+    search?: string;
+  }
+) {
   const attendanceDate = params.date ? parseAttendanceDate(params.date) : parseAttendanceDate();
   const search = params.search?.trim();
 
   const where: Prisma.StudentAttendanceWhereInput = {
-    ...(params.studentId ? { studentId: params.studentId.trim().toUpperCase() } : { attendanceDate }),
+    instituteId,
+    ...(params.studentId
+      ? { studentId: params.studentId.trim().toUpperCase() }
+      : { attendanceDate }),
     ...(params.status && params.status !== "ALL"
       ? { status: params.status as AttendanceStatus }
       : {}),
@@ -158,7 +168,7 @@ export async function listAttendance(params: {
       },
       orderBy: [{ checkInAt: "desc" }],
     }),
-    prisma.registerStudent.count(),
+    prisma.registerStudent.count({ where: { instituteId } }),
   ]);
 
   const checkedInActive = records.filter((r) => r.checkOutAt === null).length;
@@ -189,8 +199,14 @@ export async function listAttendance(params: {
   };
 }
 
-export async function updateAttendanceRecord(id: bigint, input: UpdateAttendanceInput) {
-  const existing = await prisma.studentAttendance.findUnique({ where: { id } });
+export async function updateAttendanceRecord(
+  instituteId: string,
+  id: bigint,
+  input: UpdateAttendanceInput
+) {
+  const existing = await prisma.studentAttendance.findFirst({
+    where: { id, instituteId },
+  });
   if (!existing) {
     const err = new Error("Attendance record not found.");
     (err as Error & { status?: number }).status = 404;
@@ -228,8 +244,10 @@ export async function updateAttendanceRecord(id: bigint, input: UpdateAttendance
   });
 }
 
-export async function deleteAttendanceRecord(id: bigint) {
-  const existing = await prisma.studentAttendance.findUnique({ where: { id } });
+export async function deleteAttendanceRecord(instituteId: string, id: bigint) {
+  const existing = await prisma.studentAttendance.findFirst({
+    where: { id, instituteId },
+  });
   if (!existing) {
     const err = new Error("Attendance record not found.");
     (err as Error & { status?: number }).status = 404;

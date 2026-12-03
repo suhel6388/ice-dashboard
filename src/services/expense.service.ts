@@ -4,13 +4,16 @@ import type { createExpenseSchema } from "@/lib/validators/domain";
 
 export type CreateExpenseInput = z.infer<typeof createExpenseSchema>;
 
-export async function listExpenses(params: {
-  month?: string;
-  category?: string;
-  search?: string;
-  page?: number;
-  pageSize?: number;
-}) {
+export async function listExpenses(
+  instituteId: string,
+  params: {
+    month?: string;
+    category?: string;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  }
+) {
   const page = Math.max(1, params.page ?? 1);
   const pageSize = Math.min(100, Math.max(1, params.pageSize ?? 12));
   const search = params.search?.trim().toLowerCase() ?? "";
@@ -18,6 +21,7 @@ export async function listExpenses(params: {
   const categoryFilter = params.category && params.category !== "all" ? params.category : null;
 
   const allExpenses = await prisma.addExpense.findMany({
+    where: { instituteId },
     orderBy: [{ date: "desc" }, { id: "desc" }],
   });
 
@@ -80,9 +84,10 @@ export async function listExpenses(params: {
   };
 }
 
-export async function createExpense(input: CreateExpenseInput) {
+export async function createExpense(instituteId: string, input: CreateExpenseInput) {
   return prisma.addExpense.create({
     data: {
+      instituteId,
       title: input.title,
       category: input.category,
       amount: input.amount,
@@ -93,8 +98,10 @@ export async function createExpense(input: CreateExpenseInput) {
   });
 }
 
-export async function deleteExpense(id: bigint) {
-  const existing = await prisma.addExpense.findUnique({ where: { id } });
+export async function deleteExpense(instituteId: string, id: bigint) {
+  const existing = await prisma.addExpense.findFirst({
+    where: { id, instituteId },
+  });
   if (!existing) {
     const err = new Error("Expense record not found.");
     (err as Error & { status?: number }).status = 404;

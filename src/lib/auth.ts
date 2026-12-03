@@ -12,6 +12,14 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
   };
 }
 
+export type AppRole = "SUPER_ADMIN" | "INSTITUTE_ADMIN" | "STAFF";
+
+export function normalizeRole(raw?: string | null): AppRole {
+  if (raw === "SUPER_ADMIN") return "SUPER_ADMIN";
+  if (raw === "INSTITUTE_ADMIN" || raw === "admin") return "INSTITUTE_ADMIN";
+  return "STAFF";
+}
+
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
@@ -28,7 +36,12 @@ export const auth = betterAuth({
       role: {
         type: "string",
         required: false,
-        defaultValue: "user",
+        defaultValue: "STAFF",
+        input: false,
+      },
+      instituteId: {
+        type: "string",
+        required: false,
         input: false,
       },
     },
@@ -37,4 +50,3 @@ export const auth = betterAuth({
 });
 
 export type AuthSession = typeof auth.$Infer.Session;
-export type AppRole = "admin" | "user";

@@ -24,13 +24,16 @@ export interface StudentInstallmentSummary {
   }>;
 }
 
-export async function listDueInstallments(params: {
-  search?: string;
-  status?: string;
-  overdue?: string;
-  page?: number;
-  pageSize?: number;
-}) {
+export async function listDueInstallments(
+  instituteId: string,
+  params: {
+    search?: string;
+    status?: string;
+    overdue?: string;
+    page?: number;
+    pageSize?: number;
+  }
+) {
   const page = Math.max(1, params.page ?? 1);
   const pageSize = Math.min(100, Math.max(1, params.pageSize ?? 12));
   const search = params.search?.trim().toLowerCase() ?? "";
@@ -38,6 +41,7 @@ export async function listDueInstallments(params: {
   const overdueFilter = params.overdue ?? "All";
 
   const students = await prisma.registerStudent.findMany({
+    where: { instituteId },
     include: {
       installments: {
         orderBy: [{ installmentNo: "asc" }, { srNo: "asc" }],

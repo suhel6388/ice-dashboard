@@ -1,20 +1,17 @@
-try {
-  process.loadEnvFile();
-} catch {
-  // Ignore if .env not present (e.g., Docker runtime uses container env vars)
-}
-
 import { hashPassword } from "better-auth/crypto";
 import { auth } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
 import { createStudent } from "../src/services/student.service";
 import { collectFee } from "../src/services/fee.service";
 
+const DEFAULT_INSTITUTE_ID = "inst_ice_default";
+
 async function ensureUser(params: {
   email: string;
   password: string;
   name: string;
-  role: "admin" | "user";
+  role: "SUPER_ADMIN" | "INSTITUTE_ADMIN" | "STAFF";
+  instituteId: string | null;
 }) {
   const existing = await prisma.user.findUnique({
     where: { email: params.email },
@@ -24,7 +21,12 @@ async function ensureUser(params: {
     const hashedPassword = await hashPassword(params.password);
     await prisma.user.update({
       where: { id: existing.id },
-      data: { role: params.role, emailVerified: true, name: params.name },
+      data: {
+        role: params.role,
+        instituteId: params.instituteId,
+        emailVerified: true,
+        name: params.name,
+      },
     });
     await prisma.account.updateMany({
       where: { userId: existing.id, providerId: "credential" },
@@ -44,15 +46,66 @@ async function ensureUser(params: {
   if (res?.user?.id) {
     return prisma.user.update({
       where: { id: res.user.id },
-      data: { role: params.role, emailVerified: true },
+      data: {
+        role: params.role,
+        instituteId: params.instituteId,
+        emailVerified: true,
+      },
     });
   }
 
   return null;
 }
 
-async function seedDomainData(adminUserId?: string) {
-  const studentCount = await prisma.registerStudent.count();
+async function ensureDefaultInstitute(superAdminId?: string) {
+  const institute = await prisma.institute.upsert({
+    where: { id: DEFAULT_INSTITUTE_ID },
+    update: {},
+    create: {
+      id: DEFAULT_INSTITUTE_ID,
+      name: "ICE Computer Institute",
+      slug: "ice-computer-institute",
+      email: "admin@iceinstitute.in",
+      phone: "+91 6388939189",
+      address: "Railway Crossing W. Bhopa Bazar, Chauri Chaura, Gorakhpur (U.P.) - 273201",
+      studentPrefix: "ICE",
+      receiptPrefix: "REC",
+      isActive: true,
+    },
+  });
+
+  const existingSub = await prisma.subscription.findFirst({
+    where: { instituteId: institute.id },
+  });
+
+  if (!existingSub) {
+    const startsAt = new Date();
+    const endsAt = new Date(startsAt);
+    endsAt.setDate(endsAt.getDate() + 365);
+
+    await prisma.subscription.create({
+      data: {
+        instituteId: institute.id,
+        planCode: "ANNUAL_12",
+        status: "ACTIVE",
+        startsAt,
+        endsAt,
+        priceInr: 8999,
+        maxStudents: 2000,
+        maxStaff: 25,
+        notes: "Default annual tenant subscription",
+        upgradedById: superAdminId ?? null,
+      },
+    });
+  }
+
+  return institute;
+}
+
+async function seedDomainData(instituteId: string, adminUserId?: string) {
+  const studentCount = await prisma.registerStudent.count({
+    where: { instituteId },
+  });
   if (studentCount > 0) {
     console.log(`Skipping sample domain data (${studentCount} students already exist).`);
     return;
@@ -133,31 +186,28 @@ async function seedDomainData(adminUserId?: string) {
   ];
 
   for (const s of starterStudents) {
-    await createStudent(s);
+    await createStudent(instituteId, s);
   }
 
-  // Record starter fee receipts
-  await collectFee({
+  await collectFee(instituteId, {
     studentId: `ICE${year}1`,
     date: today,
     feeAmt: 2000,
-    receiptNo: 1001,
     paymentMode: "UPI",
     submitBy: "AARAV SHARMA",
   });
-  await collectFee({
+  await collectFee(instituteId, {
     studentId: `ICE${year}2`,
     date: today,
     feeAmt: 1500,
-    receiptNo: 1002,
     paymentMode: "Cash",
     submitBy: "PRIYA VERMA",
   });
 
-  // Record starter expenses
   await prisma.addExpense.createMany({
     data: [
       {
+        instituteId,
         title: "Printer Paper & Toner Refill",
         category: "Stationary",
         amount: 1450,
@@ -166,6 +216,7 @@ async function seedDomainData(adminUserId?: string) {
         description: "A4 paper reams and receipt printer toner",
       },
       {
+        instituteId,
         title: "Lab UPS Battery Service",
         category: "Maintenance",
         amount: 2200,
@@ -174,6 +225,7 @@ async function seedDomainData(adminUserId?: string) {
         description: "Routine backup maintenance for computer lab 1",
       },
       {
+        instituteId,
         title: "Electricity Bill",
         category: "Electricity",
         amount: 3800,
@@ -184,7 +236,6 @@ async function seedDomainData(adminUserId?: string) {
     ],
   });
 
-  // Record starter attendance (2 checked out, 1 active in lab)
   const attendanceDate = new Date(`${today}T00:00:00.000Z`);
   const now = new Date();
   const twoHoursAgo = new Date(now.getTime() - 125 * 60000);
@@ -194,6 +245,7 @@ async function seedDomainData(adminUserId?: string) {
   await prisma.studentAttendance.createMany({
     data: [
       {
+        instituteId,
         studentId: `ICE${year}1`,
         attendanceDate,
         checkInAt: twoHoursAgo,
@@ -205,6 +257,7 @@ async function seedDomainData(adminUserId?: string) {
         markedById: adminUserId ?? null,
       },
       {
+        instituteId,
         studentId: `ICE${year}2`,
         attendanceDate,
         checkInAt: ninetyMinAgo,
@@ -216,6 +269,7 @@ async function seedDomainData(adminUserId?: string) {
         markedById: adminUserId ?? null,
       },
       {
+        instituteId,
         studentId: `ICE${year}3`,
         attendanceDate,
         checkInAt: twoHoursAgo,
@@ -229,31 +283,45 @@ async function seedDomainData(adminUserId?: string) {
     ],
   });
 
-  console.log("Seeded starter students, fee receipts, expenses, and attendance logs.");
+  console.log("Seeded starter tenant data.");
 }
 
 async function main() {
-  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "suhelali72786@gmail.com";
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "SUhelali@72786";
+  const superAdminEmail = process.env.SEED_ADMIN_EMAIL ?? "suhelali72786@gmail.com";
+  const superAdminPassword = process.env.SEED_ADMIN_PASSWORD ?? "SUhelali@72786";
+  const instAdminEmail = process.env.SEED_INST_ADMIN_EMAIL ?? "admin@iceinstitute.in";
+  const instAdminPassword = process.env.SEED_INST_ADMIN_PASSWORD ?? "Admin@12345";
   const staffEmail = process.env.SEED_STAFF_EMAIL ?? "staff@iceinstitute.in";
   const staffPassword = process.env.SEED_STAFF_PASSWORD ?? "Staff@12345";
 
-  const admin = await ensureUser({
-    email: adminEmail,
-    password: adminPassword,
-    name: "ICE Administrator",
-    role: "admin",
+  const superAdmin = await ensureUser({
+    email: superAdminEmail,
+    password: superAdminPassword,
+    name: "Platform Super Admin",
+    role: "SUPER_ADMIN",
+    instituteId: null,
+  });
+
+  const institute = await ensureDefaultInstitute(superAdmin?.id);
+
+  const instAdmin = await ensureUser({
+    email: instAdminEmail,
+    password: instAdminPassword,
+    name: "ICE Institute Admin",
+    role: "INSTITUTE_ADMIN",
+    instituteId: institute.id,
   });
 
   await ensureUser({
     email: staffEmail,
     password: staffPassword,
-    name: "Front Desk Operator",
-    role: "user",
+    name: "Front Desk Staff",
+    role: "STAFF",
+    instituteId: institute.id,
   });
 
-  await seedDomainData(admin?.id);
-  console.log("Seeded ICE Computer Institute accounts and required data.");
+  await seedDomainData(institute.id, instAdmin?.id ?? superAdmin?.id);
+  console.log("Seeded Institute Manager Super Admin, Institute Admin, and Staff accounts.");
 }
 
 main()

@@ -6,7 +6,9 @@ export function proxy(request: NextRequest) {
   const sessionCookie = getSessionCookie(request);
 
   if (
-    (pathname.startsWith("/dashboard") || pathname.startsWith("/user")) &&
+    (pathname.startsWith("/super-admin") ||
+      pathname.startsWith("/dashboard") ||
+      pathname.startsWith("/user")) &&
     !sessionCookie
   ) {
     const loginUrl = new URL("/login", request.url);
@@ -18,5 +20,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/user/:path*"],
+  matcher: ["/super-admin/:path*", "/dashboard/:path*", "/user/:path*"],
 };

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getActiveSubscription } from "@/lib/api-helpers";
 
 const RANGE_DAYS: Record<string, number> = {
   today: 0,
@@ -9,7 +10,7 @@ const RANGE_DAYS: Record<string, number> = {
   yearly: 365,
 };
 
-export async function getDashboardSummary(range = "monthly") {
+export async function getDashboardSummary(instituteId: string, range = "monthly") {
   const days = RANGE_DAYS[range] ?? 30;
   const now = new Date();
   const todayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
@@ -20,6 +21,8 @@ export async function getDashboardSummary(range = "monthly") {
   weekStart.setUTCDate(weekStart.getUTCDate() - 6);
 
   const [
+    institute,
+    subscriptionState,
     studentsInRange,
     feesInRange,
     expensesInRange,
@@ -29,39 +32,44 @@ export async function getDashboardSummary(range = "monthly") {
     todayAttendance,
     totalStudentCount,
   ] = await Promise.all([
+    prisma.institute.findUnique({
+      where: { id: instituteId },
+      select: { id: true, name: true, slug: true, phone: true, address: true },
+    }),
+    getActiveSubscription(instituteId),
     prisma.registerStudent.findMany({
-      where: { admissionDate: { gte: fromDate } },
+      where: { instituteId, admissionDate: { gte: fromDate } },
       orderBy: { admissionDate: "asc" },
     }),
     prisma.addFee.findMany({
-      where: { date: { gte: fromDate } },
+      where: { instituteId, date: { gte: fromDate } },
       orderBy: { date: "asc" },
     }),
     prisma.addExpense.findMany({
-      where: { date: { gte: fromDate } },
+      where: { instituteId, date: { gte: fromDate } },
       orderBy: { date: "asc" },
     }),
     prisma.registerStudent.aggregate({
-      where: { admissionDate: { gte: weekStart } },
+      where: { instituteId, admissionDate: { gte: weekStart } },
       _sum: { depositFee: true },
     }),
     prisma.registerStudent.aggregate({
-      where: { admissionDate: { gte: todayStart } },
+      where: { instituteId, admissionDate: { gte: todayStart } },
       _sum: { depositFee: true },
     }),
     prisma.addFee.aggregate({
-      where: { date: { gte: todayStart } },
+      where: { instituteId, date: { gte: todayStart } },
       _sum: { feeAmt: true },
     }),
     prisma.studentAttendance.findMany({
-      where: { attendanceDate: todayStart },
+      where: { instituteId, attendanceDate: todayStart },
       include: {
         student: { select: { studentId: true, sName: true, course: true } },
       },
       orderBy: { checkInAt: "desc" },
       take: 12,
     }),
-    prisma.registerStudent.count(),
+    prisma.registerStudent.count({ where: { instituteId } }),
   ]);
 
   const totalAdmissionDeposit = studentsInRange.reduce(
@@ -71,20 +79,17 @@ export async function getDashboardSummary(range = "monthly") {
   const totalFeeCollected = feesInRange.reduce((sum, f) => sum + Number(f.feeAmt || 0), 0);
   const totalExpenses = expensesInRange.reduce((sum, e) => sum + Number(e.amount || 0), 0);
 
-  // Registration series by date
   const regMap = new Map<string, number>();
   for (const s of studentsInRange) {
     const key = s.admissionDate.toISOString().slice(0, 10);
     regMap.set(key, (regMap.get(key) ?? 0) + 1);
   }
 
-  // Fee collection by course
   const feeCourseMap = new Map<string, number>();
   for (const f of feesInRange) {
     feeCourseMap.set(f.course, (feeCourseMap.get(f.course) ?? 0) + Number(f.feeAmt || 0));
   }
 
-  // Expenses by category
   const expenseCatMap = new Map<string, number>();
   for (const e of expensesInRange) {
     expenseCatMap.set(e.category, (expenseCatMap.get(e.category) ?? 0) + Number(e.amount || 0));
@@ -92,6 +97,17 @@ export async function getDashboardSummary(range = "monthly") {
 
   return {
     range,
+    institute,
+    subscription: subscriptionState.subscription
+      ? {
+          planCode: subscriptionState.subscription.planCode,
+          status: subscriptionState.subscription.status,
+          endsAt: subscriptionState.subscription.endsAt,
+          isValid: subscriptionState.isValid,
+          maxStudents: subscriptionState.subscription.maxStudents,
+          maxStaff: subscriptionState.subscription.maxStaff,
+        }
+      : null,
     kpis: {
       totalStudentCount,
       admissionsInRange: studentsInRange.length,
