@@ -49,7 +49,7 @@ export function ContactInquiryForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="sheet-surface p-6 sm:p-7 space-y-4">
+    <form onSubmit={handleSubmit} className="sheet-surface p-5 sm:p-7 space-y-4">
       <div>
         <h3 className="text-lg font-bold text-[var(--color-ink)]">Send us a message</h3>
         <p className="text-xs text-[var(--color-muted)] mt-1">

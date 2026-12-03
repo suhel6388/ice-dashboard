@@ -34,13 +34,13 @@ export function HeroLaptopStage() {
 
   return (
     <>
-      <div className="relative overflow-hidden pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
+      <div className="relative overflow-hidden pt-8 pb-12 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
         {/* Atmospheric Glowing Campus Silhouette + Violet Halo behind Laptop */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
         >
-          <div className="absolute right-[-6%] top-[-10%] w-[780px] h-[560px] opacity-20 mix-blend-screen [mask-image:radial-gradient(closest-side,black_30%,transparent_100%)]">
+          <div className="absolute right-[-6%] top-[-10%] w-[min(92vw,780px)] h-[360px] sm:h-[560px] opacity-20 mix-blend-screen [mask-image:radial-gradient(closest-side,black_30%,transparent_100%)]">
             <Image
               src="/images/campus/cm-deep-ellum-12122018-28-1-1920.jpg"
               alt=""
@@ -49,8 +49,8 @@ export function HeroLaptopStage() {
               priority
             />
           </div>
-          <div className="absolute right-[8%] top-[12%] w-[520px] h-[420px] rounded-full bg-[#7C5CFC]/20 blur-[110px]" />
-          <div className="absolute left-[10%] bottom-[-10%] w-[420px] h-[280px] rounded-full bg-[#6366F1]/15 blur-[100px]" />
+          <div className="absolute right-[8%] top-[12%] w-[min(85vw,520px)] h-[300px] sm:h-[420px] rounded-full bg-[#7C5CFC]/20 blur-[110px]" />
+          <div className="absolute left-[10%] bottom-[-10%] w-[min(80vw,420px)] h-[220px] sm:h-[280px] rounded-full bg-[#6366F1]/15 blur-[100px]" />
         </div>
 
         <div className="container relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
@@ -59,7 +59,7 @@ export function HeroLaptopStage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: EASE }}
-            className="lg:col-span-5 space-y-6"
+            className="lg:col-span-5 space-y-5 sm:space-y-6"
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--color-rule-2)] bg-[#131733]/80 text-xs font-medium text-[#CBD5E1] shadow-[0_0_24px_-6px_rgba(124,92,252,0.5)]">
               <Sparkles size={13} className="text-[#A78BFA]" />
@@ -84,8 +84,8 @@ export function HeroLaptopStage() {
               in one fast cloud dashboard.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
-              <a href="#pricing" className="btn-primary min-h-[48px] px-6 text-sm">
+            <div className="flex flex-col min-[420px]:flex-row flex-wrap items-stretch min-[420px]:items-center gap-3 sm:gap-3.5 pt-1">
+              <a href="#pricing" className="btn-primary min-h-[46px] sm:min-h-[48px] px-6 text-sm">
                 <span>Explore Plans</span>
                 <ArrowRight size={16} />
               </a>
@@ -93,7 +93,7 @@ export function HeroLaptopStage() {
               <button
                 type="button"
                 onClick={() => setDemoOpen(true)}
-                className="btn-quiet min-h-[48px] px-6 text-sm"
+                className="btn-quiet min-h-[46px] sm:min-h-[48px] px-6 text-sm"
               >
                 <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center">
                   <Play size={10} fill="currentColor" />
@@ -131,7 +131,7 @@ export function HeroLaptopStage() {
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.65, delay: 0.12, ease: EASE }}
-            className="lg:col-span-7 relative pt-6 pb-4 lg:py-4"
+            className="lg:col-span-7 relative pt-2 pb-2 sm:pt-6 sm:pb-4 sm:px-3 lg:px-0 lg:py-4"
           >
             {/* Floating Badge Top-Left */}
             <motion.div
@@ -226,14 +226,14 @@ export function HeroLaptopStage() {
                     </div>
 
                     {/* Laptop Screen Right Dashboard Content */}
-                    <div className="col-span-12 sm:col-span-9 p-3.5 space-y-3">
+                    <div className="col-span-12 sm:col-span-9 p-2.5 sm:p-3.5 space-y-2.5 sm:space-y-3 min-w-0">
                       {/* Mini Top Search Bar */}
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-white border border-[#E2E8F0] text-[10px] text-[#64748B] flex-1 max-w-[200px]">
-                          <Search size={11} />
-                          <span>Search student ID…</span>
+                        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-white border border-[#E2E8F0] text-[10px] text-[#64748B] flex-1 min-w-0 max-w-[200px]">
+                          <Search size={11} className="shrink-0" />
+                          <span className="truncate">Search student ID…</span>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                           <span className="w-6 h-6 rounded-full bg-white border border-[#E2E8F0] flex items-center justify-center text-[#64748B]">
                             <Bell size={11} />
                           </span>
@@ -244,31 +244,31 @@ export function HeroLaptopStage() {
                       </div>
 
                       {/* Mini 3 KPI Cards */}
-                      <div className="grid grid-cols-3 gap-2.5">
-                        <div className="p-2.5 rounded-[10px] bg-white border border-[#E2E8F0]">
-                          <div className="text-[9px] text-[#64748B]">Student Portal</div>
-                          <div className="text-xs sm:text-sm font-bold text-[#0F172A] mt-0.5">
+                      <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+                        <div className="p-2 sm:p-2.5 rounded-[10px] bg-white border border-[#E2E8F0] min-w-0">
+                          <div className="text-[8px] sm:text-[9px] text-[#64748B] truncate">Student Portal</div>
+                          <div className="text-[11px] sm:text-sm font-bold text-[#0F172A] mt-0.5 truncate">
                             Auto IDs
                           </div>
-                          <div className="text-[9px] text-[#22C55E] font-semibold mt-0.5">
+                          <div className="text-[8px] sm:text-[9px] text-[#22C55E] font-semibold mt-0.5 truncate">
                             Active batches
                           </div>
                         </div>
-                        <div className="p-2.5 rounded-[10px] bg-white border border-[#E2E8F0]">
-                          <div className="text-[9px] text-[#64748B]">Serial Billing</div>
-                          <div className="text-xs sm:text-sm font-bold text-[#0F172A] mt-0.5">
+                        <div className="p-2 sm:p-2.5 rounded-[10px] bg-white border border-[#E2E8F0] min-w-0">
+                          <div className="text-[8px] sm:text-[9px] text-[#64748B] truncate">Serial Billing</div>
+                          <div className="text-[11px] sm:text-sm font-bold text-[#0F172A] mt-0.5 truncate">
                             REC-0001
                           </div>
-                          <div className="text-[9px] text-[#6366F1] font-semibold mt-0.5">
+                          <div className="text-[8px] sm:text-[9px] text-[#6366F1] font-semibold mt-0.5 truncate">
                             FIFO settle
                           </div>
                         </div>
-                        <div className="p-2.5 rounded-[10px] bg-white border border-[#E2E8F0]">
-                          <div className="text-[9px] text-[#64748B]">Daily Attendance</div>
-                          <div className="text-xs sm:text-sm font-bold text-[#0F172A] mt-0.5">
+                        <div className="p-2 sm:p-2.5 rounded-[10px] bg-white border border-[#E2E8F0] min-w-0">
+                          <div className="text-[8px] sm:text-[9px] text-[#64748B] truncate">Daily Attendance</div>
+                          <div className="text-[11px] sm:text-sm font-bold text-[#0F172A] mt-0.5 truncate">
                             Live Log
                           </div>
-                          <div className="text-[9px] text-[#F59E0B] font-semibold mt-0.5">
+                          <div className="text-[8px] sm:text-[9px] text-[#F59E0B] font-semibold mt-0.5 truncate">
                             Check In / Out
                           </div>
                         </div>
@@ -372,19 +372,19 @@ export function HeroLaptopStage() {
                           <span className="font-bold text-[#0F172A]">Recent Activities</span>
                           <span className="text-[#6366F1] font-semibold">Live</span>
                         </div>
-                        <div className="flex items-center justify-between text-[9px] text-[#475569] pt-1 border-t border-[#F1F5F9]">
-                          <span className="inline-flex items-center gap-1.5">
-                            <FileText size={10} className="text-[#6366F1]" />
-                            <span>A4 Admission Form generated with automatic Student ID</span>
+                        <div className="flex items-center justify-between gap-2 text-[9px] text-[#475569] pt-1 border-t border-[#F1F5F9]">
+                          <span className="inline-flex items-center gap-1.5 min-w-0">
+                            <FileText size={10} className="text-[#6366F1] shrink-0" />
+                            <span className="truncate">A4 Admission Form generated with automatic Student ID</span>
                           </span>
-                          <span className="text-[#22C55E] font-semibold">Ready</span>
+                          <span className="text-[#22C55E] font-semibold shrink-0">Ready</span>
                         </div>
-                        <div className="flex items-center justify-between text-[9px] text-[#475569] pt-1 border-t border-[#F1F5F9]">
-                          <span className="inline-flex items-center gap-1.5">
-                            <Receipt size={10} className="text-[#22C55E]" />
-                            <span>A5 Serial Fee Receipt issued &amp; installment settled</span>
+                        <div className="flex items-center justify-between gap-2 text-[9px] text-[#475569] pt-1 border-t border-[#F1F5F9]">
+                          <span className="inline-flex items-center gap-1.5 min-w-0">
+                            <Receipt size={10} className="text-[#22C55E] shrink-0" />
+                            <span className="truncate">A5 Serial Fee Receipt issued &amp; installment settled</span>
                           </span>
-                          <span className="text-[#6366F1] font-semibold">PDF</span>
+                          <span className="text-[#6366F1] font-semibold shrink-0">PDF</span>
                         </div>
                       </div>
                     </div>
@@ -394,26 +394,42 @@ export function HeroLaptopStage() {
               {/* Metallic Laptop Bottom Base Lip */}
               <div className="im-laptop-base" aria-hidden="true" />
             </div>
+
+            {/* Mobile-only Compact Highlight Pills (replaces floating badges hidden on xs) */}
+            <div className="grid grid-cols-3 gap-2 sm:hidden mt-4">
+              <div className="p-2.5 rounded-xl border border-[#818CF8]/25 bg-[#121530]/85 text-center space-y-0.5">
+                <div className="text-[11px] font-bold text-white truncate">Auto #0001..N</div>
+                <div className="text-[10px] text-[#94A3B8] truncate">Serial Receipts</div>
+              </div>
+              <div className="p-2.5 rounded-xl border border-[#818CF8]/25 bg-[#121530]/85 text-center space-y-0.5">
+                <div className="text-[11px] font-bold text-white truncate">Multi-Tenant</div>
+                <div className="text-[10px] text-[#94A3B8] truncate">Isolated Centres</div>
+              </div>
+              <div className="p-2.5 rounded-xl border border-[#818CF8]/25 bg-[#121530]/85 text-center space-y-0.5">
+                <div className="text-[11px] font-bold text-white truncate">3 Role Tiers</div>
+                <div className="text-[10px] text-[#94A3B8] truncate">Admin &amp; Staff</div>
+              </div>
+            </div>
           </motion.div>
         </div>
 
         {/* Bottom Horizontal Highlights Bar (Matches Screenshot Footer of Hero) */}
-        <div className="container relative z-10 mt-10 pt-6 border-t border-[var(--color-rule)]">
-          <div className="flex flex-wrap items-center justify-center lg:justify-between gap-6 text-xs text-[var(--color-ink-2)]">
+        <div className="container relative z-10 mt-8 sm:mt-10 pt-6 border-t border-[var(--color-rule)]">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:flex lg:flex-wrap items-center justify-center lg:justify-between gap-3.5 sm:gap-6 text-xs text-[var(--color-ink-2)]">
             <span className="inline-flex items-center gap-2">
-              <LayoutDashboard size={15} className="text-[#A78BFA]" />
+              <LayoutDashboard size={15} className="text-[#A78BFA] shrink-0" />
               <span>Powerful Analytics Dashboard</span>
             </span>
             <span className="inline-flex items-center gap-2">
-              <ShieldCheck size={15} className="text-[#A78BFA]" />
+              <ShieldCheck size={15} className="text-[#A78BFA] shrink-0" />
               <span>Secure Tenant Isolation</span>
             </span>
             <span className="inline-flex items-center gap-2">
-              <CheckCircle2 size={15} className="text-[#A78BFA]" />
+              <CheckCircle2 size={15} className="text-[#A78BFA] shrink-0" />
               <span>Serial #1..N Receipt Engine</span>
             </span>
             <span className="inline-flex items-center gap-2">
-              <Clock size={15} className="text-[#A78BFA]" />
+              <Clock size={15} className="text-[#A78BFA] shrink-0" />
               <span>1 to 12 Month Plans</span>
             </span>
           </div>
@@ -434,7 +450,7 @@ export function HeroLaptopStage() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.22 }}
-              className="w-full max-w-2xl sheet-surface p-6 sm:p-7 space-y-5"
+              className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto sheet-surface p-5 sm:p-7 space-y-5"
             >
               <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--color-rule)]">
                 <div>

@@ -107,22 +107,22 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]">
       {/* 1. Sticky Obsidian Header with Frosted Pill Nav (Matches Screenshot) */}
       <header className="im-header">
-        <div className="container flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 no-underline shrink-0">
-            <BrandLogo size={38} />
-            <span className="font-[family-name:var(--font-display)] font-bold text-base text-[var(--color-ink)]">
+        <div className="container flex items-center justify-between gap-3 sm:gap-4">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 no-underline shrink-0 min-w-0">
+            <BrandLogo size={34} className="sm:w-[38px] sm:h-[38px]" />
+            <span className="font-[family-name:var(--font-display)] font-bold text-sm sm:text-base text-[var(--color-ink)] truncate">
               Institute Manager
             </span>
           </Link>
 
           <LandingNav />
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 ml-auto lg:ml-0">
             <ThemeToggle />
             <Link href="/login" className="hidden sm:inline-flex btn-quiet min-h-[38px] px-4 text-xs">
               Log In
             </Link>
-            <a href="#pricing" className="btn-primary min-h-[38px] px-4 text-xs sm:text-sm">
+            <a href="#pricing" className="hidden sm:inline-flex btn-primary min-h-[38px] px-4 text-xs sm:text-sm">
               <span>View Plans</span>
               <ArrowRight size={15} />
             </a>
@@ -138,18 +138,20 @@ export default function LandingPage() {
 
         {/* 3. Full-Bleed Split Feature Showcase */}
         <section id="features" className="im-band">
-          <div className="container grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <AnimatedSectionBand className="lg:col-span-5 space-y-5">
-              <h2
-                className="font-[family-name:var(--font-display)] font-bold text-[var(--color-ink)]"
-                style={{ fontSize: "var(--text-section)" }}
-              >
-                Six daily workflows to run your institute{" "}
-                <span className="text-[var(--color-accent-bright)]">cleanly</span>
-              </h2>
-              <p className="text-sm sm:text-base text-[var(--color-muted)] max-w-[44ch] leading-relaxed">
-                Replace scattered paper registers and disconnected spreadsheets with one structured workspace built for speed at the front desk.
-              </p>
+          <div className="container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <AnimatedSectionBand className="lg:col-span-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-5 lg:gap-5 items-center">
+              <div className="space-y-4 sm:space-y-5">
+                <h2
+                  className="font-[family-name:var(--font-display)] font-bold text-[var(--color-ink)]"
+                  style={{ fontSize: "var(--text-section)" }}
+                >
+                  Six daily workflows to run your institute{" "}
+                  <span className="text-[var(--color-accent-bright)]">cleanly</span>
+                </h2>
+                <p className="text-sm sm:text-base text-[var(--color-muted)] max-w-[44ch] leading-relaxed">
+                  Replace scattered paper registers and disconnected spreadsheets with one structured workspace built for speed at the front desk.
+                </p>
+              </div>
               <div className="im-hero-backdrop">
                 <Image
                   src="/images/hero-saas.jpg"
@@ -161,7 +163,7 @@ export default function LandingPage() {
               </div>
             </AnimatedSectionBand>
 
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               {FEATURE_CARDS.map((card, idx) => {
                 const Icon = card.icon;
                 return (
@@ -309,7 +311,7 @@ export default function LandingPage() {
             </AnimatedSectionBand>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-5 space-y-3">
+              <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
                 <a
                   href="https://wa.me/916388939189?text=Hi%2C%20I%20want%20to%20set%20up%20Institute%20Manager"
                   target="_blank"
@@ -319,9 +321,9 @@ export default function LandingPage() {
                   <span className="w-10 h-10 rounded-[10px] bg-[var(--color-success-soft)] text-[var(--color-success)] flex items-center justify-center shrink-0">
                     <MessageSquare size={18} />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-sm font-bold text-[var(--color-ink)]">WhatsApp Support</div>
-                    <div className="text-xs text-[var(--color-muted)]">
+                    <div className="text-xs text-[var(--color-muted)] break-words">
                       Quick onboarding chat (+91 63889 39189)
                     </div>
                   </div>
@@ -331,9 +333,9 @@ export default function LandingPage() {
                   <span className="w-10 h-10 rounded-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent-bright)] flex items-center justify-center shrink-0">
                     <Phone size={18} />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-sm font-bold text-[var(--color-ink)]">Phone Line</div>
-                    <div className="text-xs text-[var(--color-muted)]">+91 63889 39189</div>
+                    <div className="text-xs text-[var(--color-muted)] break-all">+91 63889 39189</div>
                   </div>
                 </a>
 
@@ -341,9 +343,9 @@ export default function LandingPage() {
                   <span className="w-10 h-10 rounded-[10px] bg-[var(--color-warning-soft)] text-[var(--color-warning)] flex items-center justify-center shrink-0">
                     <Mail size={18} />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-sm font-bold text-[var(--color-ink)]">Email Desk</div>
-                    <div className="text-xs text-[var(--color-muted)]">suhelali72786@gmail.com</div>
+                    <div className="text-xs text-[var(--color-muted)] break-all">suhelali72786@gmail.com</div>
                   </div>
                 </a>
               </div>
@@ -367,12 +369,12 @@ export default function LandingPage() {
                   Pick a subscription plan or sign in to manage students, receipts, and reports today.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <a href="#pricing" className="btn-primary min-h-[44px] px-6">
+              <div className="flex flex-col min-[420px]:flex-row flex-wrap gap-3 w-full lg:w-auto">
+                <a href="#pricing" className="btn-primary min-h-[44px] px-6 w-full min-[420px]:w-auto">
                   <span>View Pricing Plans</span>
                   <ArrowRight size={16} />
                 </a>
-                <Link href="/login" className="btn-quiet min-h-[44px] px-5">
+                <Link href="/login" className="btn-quiet min-h-[44px] px-5 w-full min-[420px]:w-auto">
                   <span>Portal Login</span>
                 </Link>
               </div>
@@ -385,7 +387,7 @@ export default function LandingPage() {
       <footer className="im-footer">
         <div className="container space-y-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-4 space-y-3">
+            <div className="sm:col-span-2 lg:col-span-4 space-y-3">
               <Link href="/" className="inline-flex items-center gap-2.5 no-underline">
                 <BrandLogo size={34} />
                 <span className="font-[family-name:var(--font-display)] font-bold text-base text-[var(--color-ink)]">
@@ -490,7 +492,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="pt-6 border-t border-[var(--color-rule)] flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--color-muted)]">
+          <div className="pt-6 border-t border-[var(--color-rule)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4 text-xs text-[var(--color-muted)]">
             <span>Institute Manager Multi-Tenant Platform</span>
             <span>Dark and Light Theme Support</span>
           </div>

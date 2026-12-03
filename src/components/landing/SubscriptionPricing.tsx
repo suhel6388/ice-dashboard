@@ -126,7 +126,7 @@ export function SubscriptionPricing() {
           aria-modal="true"
           aria-label={`Request ${modalPlan.name}`}
         >
-          <div className="w-full max-w-lg sheet-surface p-6 sm:p-7">
+          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto sheet-surface p-5 sm:p-7">
             <div className="flex items-start justify-between gap-3 pb-4 border-b border-[var(--color-rule)]">
               <div>
                 <h3 className="text-lg font-bold text-[var(--color-ink)]">
@@ -206,7 +206,7 @@ export function SubscriptionPricing() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="s-stu" className="block text-xs text-[var(--color-muted)] mb-1">
                     Active Students
