@@ -53,6 +53,7 @@ export function FeesWorkspace() {
   });
   const [byCourse, setByCourse] = useState<Array<{ name: string; value: number }>>([]);
   const [byMode, setByMode] = useState<Array<{ name: string; value: number }>>([]);
+  const [institute, setInstitute] = useState<InstitutePdfMeta | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -113,6 +114,7 @@ export function FeesWorkspace() {
       );
       setByCourse(json.byCourse ?? []);
       setByMode(json.byPaymentMode ?? []);
+      if (json.institute) setInstitute(json.institute);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load fee records.");
     } finally {
@@ -189,7 +191,6 @@ export function FeesWorkspace() {
           studentId: studentId.trim(),
           date,
           feeAmt: Number(feeAmt),
-          receiptNo: receiptNo ? Number(receiptNo) : undefined,
           paymentMode,
           submitBy: submitBy.trim() || undefined,
         }),
@@ -212,6 +213,7 @@ export function FeesWorkspace() {
         paymentMode: json.fee.paymentMode,
         submitBy: json.fee.submitBy,
         dueAmount: json.dueAmount,
+        institute: json.institute ?? institute,
       });
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Could not collect fee.");
@@ -372,7 +374,9 @@ export function FeesWorkspace() {
               {records.map((r) => (
                 <tr key={r.id} className="border-t border-[var(--color-rule)] hover:bg-[var(--color-paper-2)]">
                   <td className="py-3 px-4 font-[family-name:var(--font-outlier)] text-sm font-medium">
-                    #{r.receiptNo}
+                    {institute?.receiptPrefix
+                      ? `${institute.receiptPrefix}-${String(r.receiptNo).padStart(4, "0")}`
+                      : `#${String(r.receiptNo).padStart(4, "0")}`}
                   </td>
                   <td className="py-3 px-4 font-[family-name:var(--font-outlier)] text-sm">
                     {formatDateISO(r.date)}
@@ -406,6 +410,7 @@ export function FeesWorkspace() {
                           paymentMode: r.paymentMode,
                           submitBy: r.submitBy,
                           dueAmount: 0,
+                          institute,
                         })
                       }
                       aria-label={`Print receipt ${r.receiptNo}`}
@@ -470,7 +475,7 @@ export function FeesWorkspace() {
           aria-modal="true"
           aria-label="Collect student fee"
         >
-          <div className="w-full max-w-lg bg-white/90 backdrop-blur-2xl h-full overflow-y-auto rounded-l-[28px] border-l border-white p-6 sm:p-8 shadow-2xl">
+          <div className="w-full max-w-lg bg-[var(--color-paper)] h-full overflow-y-auto border-l border-[var(--color-rule)] p-6 sm:p-8 shadow-2xl">
             <div className="flex items-center justify-between pb-4 border-b border-[var(--color-rule)]">
               <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold">
                 Collect fee
@@ -530,15 +535,20 @@ export function FeesWorkspace() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="collect-receipt" className="block text-xs text-[var(--color-muted)] mb-1">
-                    Receipt No *
+                    Serial Receipt (Auto-Assigned)
                   </label>
                   <input
                     id="collect-receipt"
-                    type="number"
-                    required
-                    value={receiptNo}
-                    onChange={(e) => setReceiptNo(e.target.value)}
-                    className="field-input font-[family-name:var(--font-outlier)]"
+                    type="text"
+                    readOnly
+                    value={
+                      receiptNo
+                        ? institute?.receiptPrefix
+                          ? `${institute.receiptPrefix}-${String(receiptNo).padStart(4, "0")}`
+                          : `#${String(receiptNo).padStart(4, "0")}`
+                        : "Auto serial"
+                    }
+                    className="field-input font-[family-name:var(--font-outlier)] bg-[var(--color-paper-2)] text-[var(--color-muted)] cursor-not-allowed"
                   />
                 </div>
                 <div>
